@@ -97,12 +97,14 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 
 ## Phase 8 : Site public et conformité
 
-- [ ] Page d'accueil : promesse, fonctionnement, tarifs, inscription
-- [ ] Livret de démonstration accessible par un lien depuis l'accueil, avec des données fictives
-- [ ] Référencement du site public (les livrets restent non indexés)
+- [x] Page d'accueil : promesse, fonctionnement, tarifs indicatifs, inscription
+- [x] Livret de démonstration accessible par un lien depuis l'accueil, avec des données fictives
+- [x] Référencement du site public (les livrets restent non indexés)
 - [ ] Mentions légales, CGU, CGV et politique de confidentialité, à faire relire
 - [ ] RGPD : collecte minimale, information des utilisateurs, liste des sous-traitants, durées de conservation
-- [ ] Vérifier que ni le nom ni le logo d'Airbnb ne servent d'élément de marque
+- [x] Vérifier qu’aucun nom ni logo de plateforme de réservation ne sert d’élément de marque
+
+Les projets de textes sont dans [le dossier juridique](docs/phase-8-juridique.md). Les coordonnées de l’éditeur et de l’hébergeur, les conditions commerciales et les modalités de conservation restent à confirmer.
 
 **Terminé quand :** un visiteur comprend l'offre, ouvre la démonstration et s'inscrit.
 

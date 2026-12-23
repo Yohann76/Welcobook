@@ -4,11 +4,17 @@ use App\Http\Controllers\GuideImageController;
 use App\Http\Controllers\GuideLayoutController;
 use App\Http\Controllers\GuideShareController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\WelcomeGuideController;
 use App\Http\Middleware\GuidePrivacyHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [PublicSiteController::class, 'home'])->name('home');
+Route::get('/demo', [PublicSiteController::class, 'demo'])->middleware(GuidePrivacyHeaders::class)->name('demo');
+Route::view('/blog', 'marketing.blog')->name('blog');
+Route::get('/confidentialite', [PublicSiteController::class, 'privacy'])->name('privacy');
+Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [PropertyController::class, 'index'])->name('dashboard');

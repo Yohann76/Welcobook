@@ -11,6 +11,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/marketing.css',
                 'resources/js/app.tsx',
                 'resources/js/guide-visitor.tsx',
             ],
