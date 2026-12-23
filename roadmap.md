@@ -1,0 +1,150 @@
+# Roadmap Welcobook : version 1
+
+Référence : [cdc.md](cdc.md). Stack : Laravel 13 (PHP 8.5), Inertia, React 19, TypeScript, Tailwind, PostgreSQL, Puck, Laravel Cashier (Stripe), DeepL, Docker sur un VPS en Europe.
+
+Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Terminé quand » est vérifiée.
+
+## Phase 0 : Préalables
+
+À lancer tout de suite, car le nom et le domaine conditionnent la suite.
+
+- [ ] Vérifier la disponibilité de `welcobook.fr` et `welcobook.com`, puis les réserver
+- [ ] Trancher les [décisions ouvertes](#décisions-ouvertes) qui bloquent les phases 4 et 7
+- [ ] Choisir l'hébergeur du VPS, le service d'envoi d'e-mails et le stockage des sauvegardes
+- [ ] Ouvrir les comptes Stripe et DeepL (clés de test)
+
+**Terminé quand :** le domaine est réservé et la marque vérifiée.
+
+> Le domaine est inscrit dans chaque QR code imprimé. Il doit être définitif avant qu'un premier hôte imprime le sien.
+
+## Phase 1 : Socle technique
+
+- [ ] Initialiser le dépôt Git et le `.gitignore`
+- [ ] Créer le projet Laravel avec le kit de démarrage React (Inertia, TypeScript, Tailwind)
+- [ ] Écrire le `docker-compose.yml` de développement avec Sail : application, PostgreSQL, worker de file d'attente, planificateur, boîte e-mail de test
+- [ ] Écrire le `Dockerfile` de production (image multi-étapes : build des assets, puis PHP)
+- [ ] Écrire le `.env.example`, sans aucun secret réel
+- [ ] Mettre en place les tests (Pest), le formatage et l'analyse statique
+- [ ] Mettre en place l'intégration continue : tests, build des assets, build de l'image
+
+**Terminé quand :** le projet démarre avec une seule commande et les tests passent en CI.
+
+## Phase 2 : Comptes et logements
+
+- [ ] Inscription, connexion, déconnexion, mot de passe oublié
+- [ ] Vérification de l'adresse e-mail
+- [ ] Création, modification et suppression d'un ou plusieurs logements
+- [ ] Contrôle d'accès : un hôte ne voit que ses logements
+- [ ] Suppression du compte et de toutes ses données
+
+**Terminé quand :** les tests prouvent qu'un hôte ne peut pas accéder aux données d'un autre.
+
+## Phase 3 : Questionnaire et contenu du livret
+
+- [ ] Modèle de données : rubriques, réponses, blocs de page en `jsonb` avec numéro de version
+- [ ] Questionnaire simple, une question à la fois, avec reprise là où l'hôte s'est arrêté
+- [ ] Rubriques : bienvenue, arrivée et départ, Wi-Fi, équipements, règlement intérieur, contacts et urgences, bonnes adresses
+- [ ] Chiffrement en base des codes Wi-Fi et d'accès
+- [ ] Génération de la page par défaut à partir des réponses
+
+**Terminé quand :** un premier livret complet se crée en une dizaine de minutes.
+
+## Phase 4 : Éditeur de page (drag and drop)
+
+- [ ] Intégrer Puck (`@puckeditor/core`) avec une version figée
+- [ ] Créer un bloc par rubrique, plus les blocs libres : titre, texte, image, lien
+- [ ] Faire lire les réponses du questionnaire par les blocs, sans les recopier
+- [ ] Choix du thème : couleurs et police, avec contrôle du contraste
+- [ ] Envoi d'images : types et taille limités, redimensionnement, suppression des métadonnées (position GPS)
+- [ ] Brouillon, aperçu mobile, puis publication
+
+**Terminé quand :** un hôte réorganise sa page, la publie, et une réponse modifiée s'y répercute sans perdre sa mise en page.
+
+## Phase 5 : Page voyageur, QR code et support imprimable
+
+- [ ] Page voyageur pensée pour le mobile, sans compte ni application
+- [ ] Adresse impossible à deviner : jeton aléatoire distinct de l'identifiant du logement
+- [ ] Non-indexation : en-tête `X-Robots-Tag: noindex` et balise meta
+- [ ] Limitation du nombre de requêtes sur les adresses de livrets
+- [ ] QR code unique par logement avec `endroid/qr-code`, inchangé quand le livret est modifié
+- [ ] Changement de lien en cas de fuite, avec avertissement de réimpression
+- [ ] Support imprimable en PDF (A4 et A5) avec QR code et consigne en français et en anglais
+
+**Terminé quand :** un QR code imprimé se scanne sur iPhone et sur Android, et l'ancien lien ne répond plus après un changement.
+
+## Phase 6 : Français et anglais
+
+- [ ] Interface de la page voyageur en français et en anglais
+- [ ] Traduction automatique du contenu avec DeepL, en tâche de fond à la publication
+- [ ] Stockage des traductions par langue, pour ajouter d'autres langues plus tard
+- [ ] Exclure de l'envoi à DeepL les codes Wi-Fi, les codes d'accès et les coordonnées
+- [ ] Choix de la langue par le voyageur, avec détection de celle du navigateur
+- [ ] Gérer une panne ou un quota dépassé : la page reste disponible en français
+
+**Terminé quand :** un livret publié est consultable dans les deux langues.
+
+## Phase 7 : Essai et abonnements
+
+- [ ] Essai de 14 jours à l'inscription
+- [ ] Formules Stripe selon le nombre de logements, avec l'option « builder »
+- [ ] Paiement, changement de formule, résiliation et factures (portail client Stripe)
+- [ ] Webhooks Stripe : paiement réussi, échec, résiliation
+- [ ] Limites appliquées selon la formule
+- [ ] E-mails avant la fin de l'essai et en cas d'échec de paiement
+- [ ] Comportement à l'expiration (voir décisions ouvertes)
+
+**Terminé quand :** les parcours essai, paiement, échec et résiliation passent en mode test Stripe.
+
+## Phase 8 : Site public et conformité
+
+- [ ] Page d'accueil : promesse, fonctionnement, tarifs, inscription
+- [ ] Livret de démonstration accessible par un lien depuis l'accueil, avec des données fictives
+- [ ] Référencement du site public (les livrets restent non indexés)
+- [ ] Mentions légales, CGU, CGV et politique de confidentialité, à faire relire
+- [ ] RGPD : collecte minimale, information des utilisateurs, liste des sous-traitants, durées de conservation
+- [ ] Vérifier que ni le nom ni le logo d'Airbnb ne servent d'élément de marque
+
+**Terminé quand :** un visiteur comprend l'offre, ouvre la démonstration et s'inscrit.
+
+## Phase 9 : Qualité
+
+- [ ] Accessibilité : contrastes, tailles de texte, navigation au clavier (éditeur compris)
+- [ ] Performance de la page voyageur sur réseau mobile lent
+- [ ] Revue de sécurité : accès aux données, envoi de fichiers, webhooks, en-têtes HTTP
+- [ ] Tests de bout en bout : inscription, questionnaire, publication, scan, paiement
+- [ ] Essai avec quelques vrais hôtes, en chronométrant la création du premier livret
+
+**Terminé quand :** aucun défaut bloquant ne reste ouvert.
+
+## Phase 10 : Mise en production
+
+- [ ] Préparer le VPS : pare-feu, accès SSH par clé, mises à jour
+- [ ] `docker-compose.prod.yml` : proxy HTTPS, application, worker, planificateur, PostgreSQL non exposé
+- [ ] Configurer le DNS, le certificat HTTPS et les e-mails (SPF, DKIM, DMARC)
+- [ ] Déploiement automatisé avec migrations et retour arrière possible
+- [ ] Sauvegardes chiffrées hors du serveur (base, images, clé `APP_KEY` à part), avec test de restauration
+- [ ] Suivi des erreurs, surveillance de disponibilité et journaux
+- [ ] Passer Stripe en mode réel
+
+**Terminé quand :** un vrai paiement et un vrai scan fonctionnent sur le domaine définitif, et une sauvegarde a été restaurée.
+
+## Hors version 1
+
+- Réservation et paiement des séjours
+- Synchronisation avec les plateformes de location
+- Messagerie entre hôte et voyageur
+- Application mobile native
+
+## Décisions ouvertes
+
+| Question | Proposition (à valider) | Bloque |
+|---|---|---|
+| Prix de l'option « builder » (le « XX ») | à fixer | phase 7 |
+| Ce qui est gratuit sans l'option « builder » | page par défaut sans drag and drop | phases 4 et 7 |
+| Prix au-delà de 3 logements | à fixer | phase 7 |
+| Facturation mensuelle ou annuelle, TVA | à fixer | phase 7 |
+| Page voyageur après un essai non payé | en ligne quelques jours avec alerte à l'hôte, puis suspendue | phase 7 |
+| Espagnol et italien | après la version 1 | phase 6 |
+| Correction manuelle des traductions par l'hôte | après la version 1 | phase 6 |
+
+Le cahier des charges indique les prix 9,99 € (1 logement), 15,99 € (2) et 19,99 € (3).
