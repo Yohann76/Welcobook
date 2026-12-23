@@ -89,7 +89,11 @@ class PublicSiteController extends Controller
 
     public function sitemap(): Response
     {
-        return response()->view('marketing.sitemap', ['homepage' => $this->url('home'), 'blog' => $this->url('blog')])
+        return response()->view('marketing.sitemap', [
+            'homepage' => $this->url('home'),
+            'blog' => $this->url('blog'),
+            'articles' => BlogController::articleUrls(),
+        ])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 

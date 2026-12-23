@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\GuideImageController;
 use App\Http\Controllers\GuideLayoutController;
 use App\Http\Controllers\GuideShareController;
@@ -11,7 +12,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicSiteController::class, 'home'])->name('home');
 Route::get('/demo', [PublicSiteController::class, 'demo'])->middleware(GuidePrivacyHeaders::class)->name('demo');
-Route::view('/blog', 'marketing.blog')->name('blog');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/confidentialite', [PublicSiteController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');

@@ -5,4 +5,9 @@
     <url>
         <loc>{{ $blog }}</loc>
     </url>
+    @foreach ($articles as $article)
+        <url>
+            <loc>{{ $article }}</loc>
+        </url>
+    @endforeach
 </urlset>
