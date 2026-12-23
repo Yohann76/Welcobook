@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\WelcomeGuide;
+
+class GuideQuestionnaire
+{
+    /** Version of the persisted block structure. */
+    public const SCHEMA_VERSION = 1;
+
+    /** Bounds keep short fields and longer answers usable in the mobile layout. */
+    public const SHORT_ANSWER_LIMIT = 255;
+
+    public const LONG_ANSWER_LIMIT = 2000;
+
+    private const SECTIONS = [
+        'welcome' => [
+            'title' => 'Bienvenue',
+            'questions' => [
+                'welcome_message' => [
+                    'label' => 'Mot de bienvenue',
+                    'prompt' => 'Quel message souhaitez-vous laisser à vos voyageurs ?',
+                    'example' => 'Bienvenue à la Maison des dunes ! Installez-vous et profitez de votre séjour.',
+                    'input' => 'textarea',
+                ],
+            ],
+        ],
+        'arrival' => [
+            'title' => 'Arrivée et départ',
+            'questions' => [
+                'arrival_instructions' => [
+                    'label' => 'Consignes',
+                    'prompt' => 'Comment se passent l’arrivée et le départ ?',
+                    'example' => 'Arrivée dès 16 h. Merci de quitter le logement avant 11 h et de remettre les clés dans la boîte.',
+                    'input' => 'textarea',
+                    'hint' => 'Vous pourrez saisir un éventuel code d’accès à la question suivante.',
+                ],
+                'access_code' => [
+                    'label' => 'Code d’accès',
+                    'prompt' => 'Y a-t-il un code pour accéder au logement ?',
+                    'example' => null,
+                    'input' => 'password',
+                ],
+            ],
+        ],
+        'wifi' => [
+            'title' => 'Wi-Fi',
+            'questions' => [
+                'wifi_name' => [
+                    'label' => 'Réseau',
+                    'prompt' => 'Quel est le nom du réseau Wi-Fi ?',
+                    'example' => 'Maison-des-dunes',
+                    'input' => 'text',
+                ],
+                'wifi_password' => [
+                    'label' => 'Mot de passe',
+                    'prompt' => 'Quel est le mot de passe du Wi-Fi ?',
+                    'example' => null,
+                    'input' => 'password',
+                ],
+            ],
+        ],
+        'amenities' => [
+            'title' => 'Équipements',
+            'questions' => [
+                'amenities' => [
+                    'label' => 'Équipements',
+                    'prompt' => 'Quels équipements demandent une explication ?',
+                    'example' => 'La machine à café est dans la cuisine. Les capsules se trouvent dans le premier tiroir.',
+                    'input' => 'textarea',
+                ],
+            ],
+        ],
+        'rules' => [
+            'title' => 'Règlement intérieur',
+            'questions' => [
+                'house_rules' => [
+                    'label' => 'Règles du logement',
+                    'prompt' => 'Quelles règles faut-il respecter pendant le séjour ?',
+                    'example' => 'Merci de limiter le bruit après 22 h. Les bacs de tri sont près du portail.',
+                    'input' => 'textarea',
+                ],
+            ],
+        ],
+        'contacts' => [
+            'title' => 'Contacts et urgences',
+            'questions' => [
+                'contacts' => [
+                    'label' => 'Numéros utiles',
+                    'prompt' => 'Qui les voyageurs peuvent-ils contacter en cas de besoin ?',
+                    'example' => 'Indiquez le numéro auquel vous joindre et les contacts utiles près du logement.',
+                    'input' => 'textarea',
+                ],
+            ],
+        ],
+        'recommendations' => [
+            'title' => 'Bonnes adresses',
+            'questions' => [
+                'recommendations' => [
+                    'label' => 'Recommandations',
+                    'prompt' => 'Quelles adresses recommandez-vous près du logement ?',
+                    'example' => 'Notre boulangerie préférée est sur la place. Le sentier des falaises part du port.',
+                    'input' => 'textarea',
+                ],
+            ],
+        ],
+    ];
+
+    /**
+     * Ordered questions with the section title used by the questionnaire.
+     *
+     * @return array<string, array{label: string, prompt: string, example: ?string, input: string, hint?: string, section: string}>
+     */
+    public static function questions(): array
+    {
+        $questions = [];
+
+        foreach (self::SECTIONS as $section) {
+            foreach ($section['questions'] as $key => $question) {
+                $questions[$key] = [...$question, 'section' => $section['title']];
+            }
+        }
+
+        return $questions;
+    }
+
+    /** @return list<array{type: string, props: array{id: string}}> */
+    public static function blocks(): array
+    {
+        return array_map(
+            static fn (string $section): array => ['type' => $section, 'props' => ['id' => $section]],
+            array_keys(self::SECTIONS),
+        );
+    }
+
+    /**
+     * Resolve block references against the current answers for the private preview.
+     *
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     */
+    public static function preview(WelcomeGuide $guide): array
+    {
+        $sections = [];
+
+        foreach ($guide->blocks as $block) {
+            $section = self::SECTIONS[$block['type']] ?? null;
+
+            if ($section === null) {
+                continue;
+            }
+
+            $answers = [];
+
+            foreach ($section['questions'] as $key => $question) {
+                $value = $guide->previewAnswer($key);
+
+                if ($value !== null) {
+                    $answers[] = ['label' => $question['label'], 'value' => $value];
+                }
+            }
+
+            if ($answers !== []) {
+                $sections[] = [
+                    'id' => $block['props']['id'],
+                    'title' => $section['title'],
+                    'question' => array_key_first($section['questions']),
+                    'answers' => $answers,
+                ];
+            }
+        }
+
+        return $sections;
+    }
+}

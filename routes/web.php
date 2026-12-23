@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\WelcomeGuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -16,6 +17,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('modifier', [PropertyController::class, 'edit'])->name('edit');
             Route::patch('/', [PropertyController::class, 'update'])->name('update');
             Route::delete('/', [PropertyController::class, 'destroy'])->name('destroy');
+
+            Route::prefix('livret')->name('guide.')->group(function () {
+                Route::get('apercu', [WelcomeGuideController::class, 'preview'])->name('preview');
+                Route::get('{question?}', [WelcomeGuideController::class, 'edit'])->name('edit');
+                Route::patch('{question}', [WelcomeGuideController::class, 'update'])->name('update');
+            });
         });
     });
 });

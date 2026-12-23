@@ -119,8 +119,8 @@ function DeleteProperty({ property }: { property: Property }) {
                 <DialogContent>
                     <DialogTitle>Supprimer ce logement ?</DialogTitle>
                     <DialogDescription className="wrap-anywhere">
-                        Le logement « {property.name} » sera définitivement
-                        supprimé.
+                        Le logement « {property.name} » et les données de son
+                        livret seront définitivement supprimés.
                     </DialogDescription>
                     <Form {...destroy.form(property.id)}>
                         {({ processing }) => (

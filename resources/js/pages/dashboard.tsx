@@ -1,8 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, House, MapPin, Plus } from 'lucide-react';
+import { ArrowUpRight, BookOpen, House, MapPin, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { create, edit } from '@/routes/properties';
+import { edit as editGuide } from '@/routes/properties/guide';
 import type { Property } from '@/types/property';
 
 export default function Dashboard({ properties }: { properties: Property[] }) {
@@ -48,10 +49,13 @@ export default function Dashboard({ properties }: { properties: Property[] }) {
             ) : (
                 <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {properties.map((property) => (
-                        <li key={property.id} className="min-w-0">
+                        <li
+                            key={property.id}
+                            className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm"
+                        >
                             <Link
                                 href={edit(property.id)}
-                                className="group flex h-full flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:border-emerald-700/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className="group flex flex-1 flex-col p-5 transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                             >
                                 <div className="mb-5 flex items-center justify-between">
                                     <span className="grid size-11 place-items-center rounded-xl bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
@@ -77,6 +81,17 @@ export default function Dashboard({ properties }: { properties: Property[] }) {
                                         {property.city}
                                     </p>
                                 )}
+                            </Link>
+                            <Link
+                                href={editGuide({ property: property.id })}
+                                aria-label={`Livret d’accueil – ${property.name}`}
+                                className="inline-flex items-center gap-2 border-t px-5 py-3 text-sm font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:text-emerald-200 dark:hover:bg-emerald-950/40"
+                            >
+                                <BookOpen
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                                Livret d’accueil
                             </Link>
                         </li>
                     ))}

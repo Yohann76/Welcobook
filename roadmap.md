@@ -41,13 +41,13 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 
 ## Phase 3 : Questionnaire et contenu du livret
 
-- [ ] Modèle de données : rubriques, réponses, blocs de page en `jsonb` avec numéro de version
-- [ ] Questionnaire simple, une question à la fois, avec reprise là où l'hôte s'est arrêté
-- [ ] Rubriques : bienvenue, arrivée et départ, Wi-Fi, équipements, règlement intérieur, contacts et urgences, bonnes adresses
-- [ ] Chiffrement en base des codes Wi-Fi et d'accès
-- [ ] Génération de la page par défaut à partir des réponses
+- [x] Modèle de données : rubriques, réponses, blocs de page en `jsonb` avec numéro de version
+- [x] Questionnaire simple, une question à la fois, avec reprise là où l'hôte s'est arrêté
+- [x] Rubriques : bienvenue, arrivée et départ, Wi-Fi, équipements, règlement intérieur, contacts et urgences, bonnes adresses
+- [x] Chiffrement en base des codes Wi-Fi et d'accès
+- [x] Génération de la page par défaut à partir des réponses
 
-**Terminé quand :** un premier livret complet se crée en une dizaine de minutes.
+**Terminé quand :** un premier livret complet se crée en une dizaine de minutes. La durée reste à mesurer avec des hôtes.
 
 ## Phase 4 : Éditeur de page (drag and drop)
 
