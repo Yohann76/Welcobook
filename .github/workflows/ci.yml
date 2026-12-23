@@ -78,3 +78,18 @@ jobs:
 
       - name: Build production image
         run: docker build --tag welcobook:ci .
+
+      - name: Check that the production image starts
+        run: |
+          container=$(docker run --rm --detach --network none welcobook:ci)
+          trap 'docker stop "$container" >/dev/null 2>&1 || true' EXIT
+
+          for attempt in {1..15}; do
+            if docker exec "$container" curl --fail --silent --max-time 2 http://127.0.0.1:8080/up -o /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+
+          docker logs "$container"
+          exit 1

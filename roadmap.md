@@ -25,17 +25,17 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 - [x] Écrire le `Dockerfile` de production (image multi-étapes : build des assets, puis PHP)
 - [x] Écrire le `.env.example`, sans aucun secret réel
 - [x] Mettre en place les tests (Pest), le formatage et l'analyse statique
-- [ ] Mettre en place l'intégration continue : tests, build des assets, build de l'image
+- [x] Mettre en place l'intégration continue : tests, build des assets, build de l'image
 
 **Terminé quand :** le projet démarre avec une seule commande et les tests passent en CI.
 
 ## Phase 2 : Comptes et logements
 
-- [ ] Inscription, connexion, déconnexion, mot de passe oublié
-- [ ] Vérification de l'adresse e-mail
-- [ ] Création, modification et suppression d'un ou plusieurs logements
-- [ ] Contrôle d'accès : un hôte ne voit que ses logements
-- [ ] Suppression du compte et de toutes ses données
+- [x] Inscription, connexion, déconnexion, mot de passe oublié
+- [x] Vérification de l'adresse e-mail
+- [x] Création, modification et suppression d'un ou plusieurs logements
+- [x] Contrôle d'accès : un hôte ne voit que ses logements
+- [x] Suppression du compte et de toutes ses données
 
 **Terminé quand :** les tests prouvent qu'un hôte ne peut pas accéder aux données d'un autre.
 

@@ -18,12 +18,12 @@ Seul Docker est nécessaire.
 ```
 
 - Application : http://162.19.241.44:8000
-- E-mails de test (Mailpit) : http://localhost:8025
+- E-mails de test (Mailpit) : http://162.19.241.44:8025
 - Arrêt : `docker compose down`
 
 Sur un serveur distant, renseigner `DEV_HOST`, `APP_URL` et `DEV_BIND_IP` dans `.env` (voir `.env.example`).
 
-Contrôles (les mêmes qu'en intégration continue) :
+GitHub Actions lance les contrôles ci-dessous à chaque pull request et à chaque push sur `main`. Le workflow construit aussi l’image Docker de production et vérifie que sa route `/up` répond.
 
 ```bash
 docker compose exec -u sail app composer ci:check   # formatage, types, analyse statique, tests
