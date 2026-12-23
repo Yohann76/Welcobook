@@ -1,0 +1,95 @@
+# Environnement de développement (Laravel Sail). La production utilise le Dockerfile.
+# Les ports sont liés à 127.0.0.1 par défaut. DEV_BIND_IP=0.0.0.0 ouvre l'application,
+# Vite et l'interface Mailpit à l'extérieur ; PostgreSQL et SMTP restent locaux.
+
+# Image PHP partagée par l'application, Vite, le worker et le planificateur.
+x-sail: &sail
+    image: welcobook/sail-8.5
+    extra_hosts:
+        - 'host.docker.internal:host-gateway'
+    environment:
+        WWWUSER: '${WWWUSER:-1000}'
+        LARAVEL_SAIL: 1
+    volumes:
+        - '.:/var/www/html'
+    networks:
+        - sail
+    depends_on:
+        pgsql:
+            condition: service_healthy
+
+services:
+    app:
+        <<: *sail
+        build:
+            context: ./vendor/laravel/sail/runtimes/8.5
+            args:
+                WWWGROUP: '${WWWGROUP:-1000}'
+                NODE_VERSION: '22'
+        ports:
+            - '${DEV_BIND_IP:-127.0.0.1}:${APP_PORT:-8000}:80'
+
+    vite:
+        <<: *sail
+        command: npm run dev
+        environment:
+            WWWUSER: '${WWWUSER:-1000}'
+            LARAVEL_SAIL: 1
+            # Adresse que le navigateur utilise pour joindre Vite.
+            DEV_HOST: '${DEV_HOST:-localhost}'
+        ports:
+            - '${DEV_BIND_IP:-127.0.0.1}:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+
+    queue:
+        <<: *sail
+        # queue:listen recharge le code à chaque tâche, contrairement à queue:work.
+        command: php artisan queue:listen --tries=3
+        restart: unless-stopped
+
+    scheduler:
+        <<: *sail
+        command: php artisan schedule:work
+        restart: unless-stopped
+
+    pgsql:
+        image: 'postgres:18-alpine'
+        ports:
+            - '127.0.0.1:${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:-welcobook}'
+            POSTGRES_USER: '${DB_USERNAME:-sail}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-password}'
+        volumes:
+            - 'pgsql-data:/var/lib/postgresql'
+            # Crée la base « testing » utilisée par la suite de tests.
+            - './docker/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql:ro'
+        networks:
+            - sail
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'pg_isready',
+                    '-q',
+                    '-d',
+                    '${DB_DATABASE:-welcobook}',
+                    '-U',
+                    '${DB_USERNAME:-sail}',
+                ]
+            retries: 5
+            timeout: 5s
+
+    mailpit:
+        image: 'axllent/mailpit:latest'
+        ports:
+            - '127.0.0.1:${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '${DEV_BIND_IP:-127.0.0.1}:${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
+        networks:
+            - sail
+
+networks:
+    sail:
+        driver: bridge
+
+volumes:
+    pgsql-data:

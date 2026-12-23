@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Démarre tout l'environnement de développement. Seul Docker est requis.
+# Peut être relancé sans risque : la clé et les données existantes sont conservées.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export WWWUSER="${WWWUSER:-$(id -u)}"
+export WWWGROUP="${WWWGROUP:-$(id -g)}"
+
+# Exécute une commande dans l'image PHP. L'entrypoint de Sail bascule lui-même
+# sur WWWUSER : ne pas ajouter « -u », il échouerait.
+in_app() {
+    docker compose run --rm --no-deps app "$@"
+}
+
+[ -f .env ] || cp .env.example .env
+# Mémorisés pour que « docker compose » fonctionne aussi sans ce script.
+grep -q '^WWWUSER=' .env || printf '\nWWWUSER=%s\nWWWGROUP=%s\n' "$WWWUSER" "$WWWGROUP" >> .env
+
+# Sail construit son image depuis vendor/ : il faut les dépendances avant le premier build.
+if [ ! -d vendor/laravel/sail ]; then
+    docker run --rm -u "$WWWUSER:$WWWGROUP" -e COMPOSER_HOME=/tmp/composer \
+        -v "$PWD:/app" -w /app composer:2 \
+        composer install --ignore-platform-reqs --no-scripts
+fi
+
+docker compose build app
+in_app composer install
+# APP_KEY vide : première installation.
+if grep -q '^APP_KEY=$' .env; then
+    in_app php artisan key:generate
+fi
+in_app npm ci
+
+docker compose up -d pgsql --wait
+docker compose run --rm app php artisan migrate
+docker compose up -d
+
+dev_host=$(sed -n 's/^DEV_HOST=//p' .env)
+echo "Application : http://${dev_host:-localhost}:8000 — e-mails de test : http://${dev_host:-localhost}:8025"

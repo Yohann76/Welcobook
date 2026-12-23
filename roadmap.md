@@ -19,12 +19,12 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 
 ## Phase 1 : Socle technique
 
-- [ ] Initialiser le dépôt Git et le `.gitignore`
-- [ ] Créer le projet Laravel avec le kit de démarrage React (Inertia, TypeScript, Tailwind)
-- [ ] Écrire le `docker-compose.yml` de développement avec Sail : application, PostgreSQL, worker de file d'attente, planificateur, boîte e-mail de test
-- [ ] Écrire le `Dockerfile` de production (image multi-étapes : build des assets, puis PHP)
-- [ ] Écrire le `.env.example`, sans aucun secret réel
-- [ ] Mettre en place les tests (Pest), le formatage et l'analyse statique
+- [x] Initialiser le dépôt Git et le `.gitignore`
+- [x] Créer le projet Laravel avec le kit de démarrage React (Inertia, TypeScript, Tailwind)
+- [x] Écrire le `docker-compose.yml` de développement avec Sail : application, PostgreSQL, worker de file d'attente, planificateur, boîte e-mail de test
+- [x] Écrire le `Dockerfile` de production (image multi-étapes : build des assets, puis PHP)
+- [x] Écrire le `.env.example`, sans aucun secret réel
+- [x] Mettre en place les tests (Pest), le formatage et l'analyse statique
 - [ ] Mettre en place l'intégration continue : tests, build des assets, build de l'image
 
 **Terminé quand :** le projet démarre avec une seule commande et les tests passent en CI.
