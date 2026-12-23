@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { House } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { CreditCard, House } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { show as billing } from '@/routes/billing';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -23,7 +24,18 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const billingNavItem: NavItem = {
+    title: 'Abonnement',
+    href: billing(),
+    icon: CreditCard,
+};
+
 export function AppSidebar() {
+    const { billingEnabled } = usePage().props;
+    const navItems = billingEnabled
+        ? [...mainNavItems, billingNavItem]
+        : mainNavItems;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -39,7 +51,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>

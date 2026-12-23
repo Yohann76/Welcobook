@@ -105,10 +105,10 @@
                 <p>La facturation n’est pas encore ouverte. Vous pouvez déjà créer votre livret.</p>
             </div>
             <div class="plans">
-                @foreach ([1 => '9,99', 2 => '15,99', 3 => '19,99'] as $homes => $price)
+                @foreach (config('billing.plans') as $plan)
                     <article class="plan">
-                        <h3>{{ $homes }} {{ $homes === 1 ? 'logement' : 'logements' }}</h3>
-                        <p>{{ $price }} <small>€</small></p>
+                        <h3>{{ $plan['label'] }}</h3>
+                        <p>{{ $plan['price'] }} <small>€ / mois</small></p>
                     </article>
                 @endforeach
             </div>

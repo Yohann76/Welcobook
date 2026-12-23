@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Support\AdminAccess;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The webhook route is declared in routes/webhooks.php, where it requires a signing secret.
+        Cashier::ignoreRoutes();
     }
 
     /**
@@ -24,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // The administration area looks like a missing page to everyone else.
+        Gate::define(AdminAccess::ABILITY, fn (User $user): Response => AdminAccess::allows($user)
+            ? Response::allow()
+            : Response::denyAsNotFound());
+
+        // Access is kept while Stripe retries a failed payment; it ends when Stripe cancels.
+        Cashier::keepPastDueSubscriptionsActive();
     }
 
     /**

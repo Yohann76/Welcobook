@@ -88,10 +88,8 @@ Piste :
 - [ ] Quelle technologie et quel hébergement ?
 
 
-- [ ] Quel prix et quelles limites pour l'offre gratuite ? 
-1 logement: 9,99e (default page) + XX pour spécifique builder option
-2 logement: 15,99 (default page) + XX pour spécifique builder option
-3 logement 19,99 (default page) + XX pour spécifique builder option
+- [x] Quel prix ? Abonnement mensuel récurrent : 9,99 € pour 1 à 3 logements, 19,99 € au-delà de 3 (voir [docs/adr/pricing.md](docs/adr/pricing.md))
+- [ ] Le builder est-il inclus ou proposé en option payante, et quelles sont les limites sans paiement ?
 
 - [ ] Faut-il d'autres langues que le français et l'anglais ? (espagnol et italien)
 - [ ] La traduction est-elle saisie par l'hôte ou automatique ? (auto)

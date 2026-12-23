@@ -498,6 +498,10 @@ a.sample-card:hover {
     padding-block: 4.7rem;
 }
 
+.plans {
+    grid-template-columns: repeat(2, 1fr);
+}
+
 .plan {
     background: var(--white);
 }

@@ -56,6 +56,9 @@
                         <h2>Espace hôte</h2>
                         @auth
                             <a href="{{ route('dashboard') }}">Mes logements</a>
+                            @can(\App\Support\AdminAccess::ABILITY)
+                                <a href="{{ route('admin.stats') }}">Administration</a>
+                            @endcan
                         @else
                             <a href="{{ route('login') }}">Connexion</a>
                             <a href="{{ route('register') }}">Créer mon compte</a>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\GuideLayout;
 use App\Support\GuideQuestionnaire;
+use App\Support\HostAccess;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -86,10 +87,15 @@ class WelcomeGuide extends Model
 
     public static function findPublishedByToken(string $token): self
     {
-        return self::query()
+        $guide = self::query()
             ->where('share_token_hash', hash('sha256', $token))
             ->whereNotNull('published_layout')
             ->firstOrFail();
+
+        // A suspended guide answers like a missing one.
+        abort_unless(HostAccess::arePublicPagesOnline($guide->property->user), 404);
+
+        return $guide;
     }
 
     /** Printed links always use the configured origin. */

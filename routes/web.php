@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\GuideImageController;
 use App\Http\Controllers\GuideLayoutController;
@@ -20,6 +21,14 @@ Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [PropertyController::class, 'index'])->name('dashboard');
+
+    Route::prefix('abonnement')->name('billing.')->group(function () {
+        Route::get('/', [BillingController::class, 'show'])->name('show');
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('portail', [BillingController::class, 'portal'])->name('portal');
+            Route::post('{plan}', [BillingController::class, 'checkout'])->name('checkout');
+        });
+    });
 
     Route::prefix('logements')->name('properties.')->group(function () {
         Route::get('nouveau', [PropertyController::class, 'create'])->name('create');
@@ -53,3 +62,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/admin.php';

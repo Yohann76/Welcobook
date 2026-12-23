@@ -74,13 +74,15 @@ Les phases de la version 1 se suivent dans l'ordre. Une phase est terminée quan
 
 ## Phase 7 : Essai et abonnements
 
-- [ ] Essai de 14 jours à l'inscription
-- [ ] Formules Stripe selon le nombre de logements, avec l'option « builder »
+- [x] Essai de 14 jours à l'inscription
+- [ ] Deux formules Stripe mensuelles : 1 à 3 logements, et plus de 3 ([ADR](docs/adr/pricing.md))
 - [ ] Paiement, changement de formule, résiliation et factures (portail client Stripe)
 - [ ] Webhooks Stripe : paiement réussi, échec, résiliation
-- [ ] Limites appliquées selon la formule
-- [ ] E-mails avant la fin de l'essai et en cas d'échec de paiement
-- [ ] Comportement à l'expiration (voir décisions ouvertes)
+- [x] Limites appliquées selon la formule
+- [x] E-mails avant la fin de l'essai et en cas d'échec de paiement
+- [x] Comportement à l'expiration (voir décisions ouvertes)
+
+Le code est en place et testé avec des événements simulés, désactivé tant que `BILLING_ENABLED=false`. Restent à configurer Stripe et à vérifier paiement, formules et résiliation en mode test ([ADR](docs/adr/billing.md)).
 
 **Terminé quand :** les parcours essai, paiement, échec et résiliation passent en mode test Stripe.
 
@@ -130,15 +132,14 @@ Les projets de textes sont dans [le dossier juridique](docs/phase-8-juridique.md
 
 | Question | Proposition (à valider) | Bloque |
 |---|---|---|
-| Prix de l'option « builder » (le « XX ») | à fixer | phase 7 |
+| Builder inclus ou en option payante, et son prix | à fixer | phase 7 |
 | Ce qui est gratuit sans l'option « builder » | page par défaut sans drag and drop | phases 4 et 7 |
-| Prix au-delà de 3 logements | à fixer | phase 7 |
-| Facturation mensuelle ou annuelle, TVA | à fixer | phase 7 |
-| Page voyageur après un essai non payé | en ligne quelques jours avec alerte à l'hôte, puis suspendue | phase 7 |
+| Offre annuelle en plus du mensuel, TVA | à fixer | phase 7 |
+| Page voyageur après un essai non payé | implémenté : en ligne 7 jours avec alerte à l'hôte, puis suspendue (à confirmer) | phase 7 |
 | Espagnol et italien | après la version 1 | phase 6 |
 | Correction manuelle des traductions par l'hôte | après la version 1 | phase 6 |
 
-Le cahier des charges indique les prix 9,99 € (1 logement), 15,99 € (2) et 19,99 € (3).
+Prix arrêtés : 9,99 € par mois pour 1 à 3 logements, 19,99 € par mois au-delà ([ADR](docs/adr/pricing.md)).
 
 ## V2 — Phase 6 : Français et anglais
 

@@ -9,11 +9,17 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
+import { show as billing } from '@/routes/billing';
 import { create, edit } from '@/routes/properties';
 import { edit as editGuide, editor } from '@/routes/properties/guide';
 import type { Property } from '@/types/property';
 
-export default function Dashboard({ properties }: { properties: Property[] }) {
+type Props = {
+    properties: Property[];
+    billingNotice: string | null;
+};
+
+export default function Dashboard({ properties, billingNotice }: Props) {
     return (
         <main className="mx-auto w-full max-w-6xl px-5 pt-8 pb-12 sm:px-8 sm:pt-12">
             <Head title="Mes logements" />
@@ -31,6 +37,15 @@ export default function Dashboard({ properties }: { properties: Property[] }) {
                     </Button>
                 )}
             </header>
+
+            {billingNotice && (
+                <p role="status" className="mb-6 rounded-xl border p-4 text-sm">
+                    {billingNotice}{' '}
+                    <Link href={billing()} className="font-medium underline">
+                        Voir l’abonnement
+                    </Link>
+                </p>
+            )}
 
             {properties.length === 0 ? (
                 <section className="grid min-h-80 place-items-center rounded-3xl border border-emerald-950/10 bg-emerald-50 px-6 py-10 text-center dark:border-emerald-100/15 dark:bg-emerald-950/50">
