@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ScrapingEmailsController;
 use App\Support\AdminAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,8 @@ Route::middleware(['auth', 'verified', 'can:'.AdminAccess::ABILITY])
     ->group(function () {
         Route::get('/', [AdminController::class, 'stats'])->name('stats');
         Route::get('fonctionnalites', [AdminController::class, 'features'])->name('features');
-        Route::inertia('scraping', 'admin/scraping')->name('scraping');
+        Route::get('scraping', [ScrapingEmailsController::class, 'index'])->name('scraping');
+        Route::post('scraping/import', [ScrapingEmailsController::class, 'import'])->name('scraping.import');
+        Route::post('scraping/verify', [ScrapingEmailsController::class, 'verify'])->name('scraping.verify');
         Route::inertia('campagnes', 'admin/campaigns')->name('campaigns');
     });
