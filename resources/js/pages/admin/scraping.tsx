@@ -44,10 +44,10 @@ const sourcingStrategies = [
         icon: MapPin,
     },
     {
-        title: 'Offices de tourisme',
+        title: 'DATAtourisme',
         description:
-            'Explorer les annuaires locaux et bases touristiques pour cibler les gîtes et chambres d’hôtes d’un territoire.',
-        detail: 'Vérifier la licence et garder le lien de la source',
+            'Source importante de données publiques alimentée par les offices de tourisme, utile pour repérer les hébergements et acteurs touristiques d’un territoire.',
+        detail: 'Données publiques · vérifier la licence et conserver la source',
         href: 'https://www.datatourisme.fr/',
         tone: 'bg-sky-50 text-sky-700',
         icon: SearchCheck,
