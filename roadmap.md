@@ -2,7 +2,7 @@
 
 Référence : [cdc.md](cdc.md). Stack : Laravel 13 (PHP 8.5), Inertia, React 19, TypeScript, Tailwind, PostgreSQL, Puck, Laravel Cashier (Stripe), DeepL, Docker sur un VPS en Europe.
 
-Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Terminé quand » est vérifiée.
+Les phases de la version 1 se suivent dans l'ordre. Une phase est terminée quand sa ligne « Terminé quand » est vérifiée.
 
 ## Phase 0 : Préalables
 
@@ -72,17 +72,6 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 
 **Terminé quand :** un QR code imprimé se scanne sur iPhone et sur Android, et l'ancien lien ne répond plus après un changement. Le scan avec un iPhone et un Android reste à vérifier sur des appareils physiques.
 
-## Phase 6 : Français et anglais
-
-- [ ] Interface de la page voyageur en français et en anglais
-- [ ] Traduction automatique du contenu avec DeepL, en tâche de fond à la publication
-- [ ] Stockage des traductions par langue, pour ajouter d'autres langues plus tard
-- [ ] Exclure de l'envoi à DeepL les codes Wi-Fi, les codes d'accès et les coordonnées
-- [ ] Choix de la langue par le voyageur, avec détection de celle du navigateur
-- [ ] Gérer une panne ou un quota dépassé : la page reste disponible en français
-
-**Terminé quand :** un livret publié est consultable dans les deux langues.
-
 ## Phase 7 : Essai et abonnements
 
 - [ ] Essai de 14 jours à l'inscription
@@ -150,3 +139,14 @@ Les projets de textes sont dans [le dossier juridique](docs/phase-8-juridique.md
 | Correction manuelle des traductions par l'hôte | après la version 1 | phase 6 |
 
 Le cahier des charges indique les prix 9,99 € (1 logement), 15,99 € (2) et 19,99 € (3).
+
+## V2 — Phase 6 : Français et anglais
+
+- [ ] Interface de la page voyageur en français et en anglais
+- [ ] Traduction automatique du contenu avec DeepL, en tâche de fond à la publication
+- [ ] Stockage des traductions par langue, pour ajouter d'autres langues plus tard
+- [ ] Exclure de l'envoi à DeepL les codes Wi-Fi, les codes d'accès et les coordonnées
+- [ ] Choix de la langue par le voyageur, avec détection de celle du navigateur
+- [ ] Gérer une panne ou un quota dépassé : la page reste disponible en français
+
+**Terminé quand :** un livret publié est consultable dans les deux langues.

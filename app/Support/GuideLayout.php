@@ -7,7 +7,7 @@ class GuideLayout
 {
     public const DEFAULT_THEME = ['palette' => 'sage', 'font' => 'sans'];
 
-    public const PALETTES = ['sage', 'ocean', 'clay'];
+    public const PALETTES = ['sage', 'ocean', 'clay', 'mountain', 'snow', 'countryside', 'farm', 'city', 'lake', 'sea'];
 
     public const FONTS = ['sans', 'serif'];
 

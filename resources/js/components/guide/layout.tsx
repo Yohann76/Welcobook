@@ -140,12 +140,17 @@ export function makeGuideConfig(
             label: 'Thème du livret',
             fields: {
                 palette: {
-                    label: 'Couleurs',
+                    label: 'Ambiance visuelle',
                     type: 'select',
                     options: [
-                        { label: 'Sauge', value: 'sage' },
-                        { label: 'Océan', value: 'ocean' },
-                        { label: 'Argile', value: 'clay' },
+                        { label: 'Maison en Provence', value: 'sage' },
+                        { label: 'Chalet à la montagne', value: 'mountain' },
+                        { label: 'Paysage enneigé', value: 'snow' },
+                        { label: 'Campagne', value: 'countryside' },
+                        { label: 'Ferme', value: 'farm' },
+                        { label: 'Ville', value: 'city' },
+                        { label: 'Lac', value: 'lake' },
+                        { label: 'Bord de mer', value: 'sea' },
                     ],
                 },
                 font: {

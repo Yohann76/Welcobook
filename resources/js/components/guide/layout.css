@@ -6,7 +6,9 @@
     --guide-accent: #1e5c41;
     --guide-tint: #e1efdc;
     --guide-border: #cfdbd0;
+    --guide-scenery: url('/images/guide-theme-provence.webp');
 
+    position: relative;
     container-type: inline-size;
     background: var(--guide-paper);
     color: var(--guide-ink);
@@ -25,6 +27,7 @@
     --guide-accent: #195481;
     --guide-tint: #dcecf7;
     --guide-border: #cbdce8;
+    --guide-scenery: url('/images/guide-theme-lake.webp');
 }
 
 .guide-page[data-palette='clay'] {
@@ -34,9 +37,82 @@
     --guide-accent: #8a432f;
     --guide-tint: #f4e3d6;
     --guide-border: #ead4c7;
+    --guide-scenery: url('/images/guide-theme-countryside.webp');
+}
+
+.guide-page[data-palette='mountain'] {
+    --guide-paper: #edf2f2;
+    --guide-surface: #fff;
+    --guide-ink: #20333a;
+    --guide-muted: #49616a;
+    --guide-accent: #356a73;
+    --guide-tint: #dce8e7;
+    --guide-border: #c8d8d6;
+    --guide-scenery: url('/images/guide-theme-mountain.webp');
+}
+
+.guide-page[data-palette='snow'] {
+    --guide-paper: #f0f5fb;
+    --guide-ink: #22334a;
+    --guide-muted: #4b617c;
+    --guide-accent: #416f9c;
+    --guide-tint: #dce9f5;
+    --guide-border: #cad9e8;
+    --guide-scenery: url('/images/guide-theme-snow.webp');
+}
+
+.guide-page[data-palette='countryside'] {
+    --guide-paper: #f5f5e9;
+    --guide-ink: #303827;
+    --guide-muted: #59604a;
+    --guide-accent: #65753e;
+    --guide-tint: #e8ebd4;
+    --guide-border: #d4d9bd;
+    --guide-scenery: url('/images/guide-theme-countryside.webp');
+}
+
+.guide-page[data-palette='farm'] {
+    --guide-paper: #f8f2e8;
+    --guide-ink: #3a3024;
+    --guide-muted: #655540;
+    --guide-accent: #91622f;
+    --guide-tint: #efe1c9;
+    --guide-border: #e0cfb0;
+    --guide-scenery: url('/images/guide-theme-farm.webp');
+}
+
+.guide-page[data-palette='city'] {
+    --guide-paper: #f1f1f3;
+    --guide-ink: #292b35;
+    --guide-muted: #555966;
+    --guide-accent: #625b8b;
+    --guide-tint: #e5e2ef;
+    --guide-border: #d3d0df;
+    --guide-scenery: url('/images/guide-theme-city.webp');
+}
+
+.guide-page[data-palette='lake'] {
+    --guide-paper: #edf5f2;
+    --guide-ink: #1d3837;
+    --guide-muted: #42615c;
+    --guide-accent: #347b72;
+    --guide-tint: #d8ebe5;
+    --guide-border: #c4ddd4;
+    --guide-scenery: url('/images/guide-theme-lake.webp');
+}
+
+.guide-page[data-palette='sea'] {
+    --guide-paper: #edf5f8;
+    --guide-ink: #183541;
+    --guide-muted: #3f5e68;
+    --guide-accent: #24738a;
+    --guide-tint: #d8ebef;
+    --guide-border: #c4dce2;
+    --guide-scenery: url('/images/guide-theme-sea.webp');
 }
 
 .guide-content {
+    position: relative;
     width: 100%;
     max-width: 46rem;
     margin-inline: auto;
@@ -47,11 +123,76 @@
     display: grid;
     gap: 0.8rem;
     align-content: end;
-    min-height: 14rem;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 19rem;
     padding: clamp(1.3rem, 5cqi, 3.2rem);
     border: 1px solid var(--guide-border);
     border-radius: 1.65rem;
-    background: var(--guide-tint);
+    color: #fff;
+    background-color: #3d5a50;
+    background-image:
+        linear-gradient(90deg, rgb(16 30 27 / 67%) 0%, rgb(16 30 27 / 30%) 63%, rgb(16 30 27 / 8%) 100%),
+        linear-gradient(0deg, rgb(16 30 27 / 43%) 0%, transparent 76%),
+        var(--guide-scenery);
+    background-position: center;
+    background-size: cover;
+    box-shadow: 0 1.1rem 2.8rem rgb(26 39 34 / 15%);
+}
+
+.guide-hero::after {
+    position: absolute;
+    z-index: 1;
+    top: 1.2rem;
+    right: 1.2rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    background: rgb(20 34 31 / 24%);
+    color: #fff;
+    content: 'SÉJOUR EN PROVENCE';
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+.guide-page[data-palette='mountain'] .guide-hero::after {
+    content: 'CHALET EN MONTAGNE';
+}
+
+.guide-page[data-palette='snow'] .guide-hero::after {
+    content: 'ESCAPADE ENNEIGÉE';
+}
+
+.guide-page[data-palette='countryside'] .guide-hero::after {
+    content: 'DOUCEUR DE LA CAMPAGNE';
+}
+
+.guide-page[data-palette='farm'] .guide-hero::after {
+    content: 'SÉJOUR À LA FERME';
+}
+
+.guide-page[data-palette='city'] .guide-hero::after {
+    content: 'SÉJOUR EN VILLE';
+}
+
+.guide-page[data-palette='lake'] .guide-hero::after {
+    content: 'AU BORD DU LAC';
+}
+
+.guide-page[data-palette='sea'] .guide-hero::after {
+    content: 'ÉCHAPPÉE EN BORD DE MER';
+}
+
+.guide-page[data-palette='ocean'] .guide-hero::after {
+    content: 'AU BORD DE L’OCÉAN';
+}
+
+.guide-page[data-palette='clay'] .guide-hero::after {
+    content: 'MAISON DE CAMPAGNE';
 }
 
 .guide-kicker,
@@ -59,13 +200,14 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    color: var(--guide-accent);
+    color: #fff;
     font-size: 0.92rem;
     font-weight: 650;
+    text-shadow: 0 1px 5px rgb(0 0 0 / 45%);
 }
 
 .guide-city {
-    color: var(--guide-muted);
+    color: #fff;
     font-weight: 500;
 }
 
@@ -74,6 +216,7 @@
     font-weight: 680;
     letter-spacing: -0.045em;
     line-height: 1.05;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 45%);
 }
 
 .guide-page[data-font='serif'] :is(h1, h2) {
@@ -174,4 +317,71 @@
 .guide-link:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
+}
+
+@container (max-width: 28rem) {
+    .guide-hero {
+        min-height: 17rem;
+    }
+
+    .guide-hero::after {
+        top: 0.85rem;
+        right: 0.85rem;
+        max-width: calc(100% - 1.7rem);
+        font-size: 0.58rem;
+    }
+
+    .guide-kicker {
+        margin-top: 1.4rem;
+    }
+}
+
+.demo-navigation,
+.demo-themes {
+    display: flex;
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+}
+
+.demo-themes {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    color: #40584a;
+}
+
+.demo-themes a {
+    border: 1px solid #d5ded5;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    color: #214536;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.demo-themes a:hover,
+.demo-themes a[aria-current='page'] {
+    border-color: #214536;
+    background: #214536;
+    color: white;
+}
+
+.demo-themes a:focus-visible {
+    outline: 2px solid #214536;
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .demo-navigation {
+        flex-wrap: wrap;
+    }
+
+    .demo-navigation > span {
+        order: 1;
+        width: 100%;
+    }
 }

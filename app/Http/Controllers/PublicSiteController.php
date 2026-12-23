@@ -20,14 +20,29 @@ class PublicSiteController extends Controller
     }
 
     /** Reuse the visitor renderer with an entirely fictional guide. */
-    public function demo(): Response
+    public function demo(Request $request): Response
     {
+        $palette = $request->query('theme');
+        $palette = is_string($palette) && in_array($palette, GuideLayout::PALETTES, true)
+            ? $palette
+            : 'sage';
+
         return response()->view('guide-visitor', [
             'isDemo' => true,
+            'demoThemes' => [
+                'sage' => 'Provence',
+                'mountain' => 'Chalet',
+                'snow' => 'Neige',
+                'countryside' => 'Campagne',
+                'farm' => 'Ferme',
+                'city' => 'Ville',
+                'lake' => 'Lac',
+                'sea' => 'Bord de mer',
+            ],
             'guide' => [
                 'property' => ['name' => 'Le Clos des Oliviers', 'city' => 'Provence'],
                 'layout' => [
-                    'theme' => GuideLayout::DEFAULT_THEME,
+                    'theme' => ['palette' => $palette, 'font' => GuideLayout::DEFAULT_THEME['font']],
                     'blocks' => [
                         ['type' => 'image', 'props' => ['id' => 'demo-gite', 'image' => 1, 'alt' => 'Entrée en pierre du gîte']],
                         ['type' => 'welcome', 'props' => ['id' => 'welcome']],
