@@ -51,26 +51,26 @@ Les phases se suivent dans l'ordre. Une phase est terminée quand sa ligne « Te
 
 ## Phase 4 : Éditeur de page (drag and drop)
 
-- [ ] Intégrer Puck (`@puckeditor/core`) avec une version figée
-- [ ] Créer un bloc par rubrique, plus les blocs libres : titre, texte, image, lien
-- [ ] Faire lire les réponses du questionnaire par les blocs, sans les recopier
-- [ ] Choix du thème : couleurs et police, avec contrôle du contraste
-- [ ] Envoi d'images : types et taille limités, redimensionnement, suppression des métadonnées (position GPS)
-- [ ] Brouillon, aperçu mobile, puis publication
+- [x] Intégrer Puck (`@puckeditor/core`) avec une version figée (0.24.3)
+- [x] Créer un bloc par rubrique, plus les blocs libres : titre, texte, image, lien
+- [x] Faire lire les réponses du questionnaire par les blocs, sans les recopier
+- [x] Choix du thème : couleurs et police, avec contrôle du contraste
+- [x] Envoi d'images : types et taille limités, redimensionnement, suppression des métadonnées (position GPS)
+- [x] Brouillon, aperçu mobile, puis publication
 
 **Terminé quand :** un hôte réorganise sa page, la publie, et une réponse modifiée s'y répercute sans perdre sa mise en page.
 
 ## Phase 5 : Page voyageur, QR code et support imprimable
 
-- [ ] Page voyageur pensée pour le mobile, sans compte ni application
-- [ ] Adresse impossible à deviner : jeton aléatoire distinct de l'identifiant du logement
-- [ ] Non-indexation : en-tête `X-Robots-Tag: noindex` et balise meta
-- [ ] Limitation du nombre de requêtes sur les adresses de livrets
-- [ ] QR code unique par logement avec `endroid/qr-code`, inchangé quand le livret est modifié
-- [ ] Changement de lien en cas de fuite, avec avertissement de réimpression
-- [ ] Support imprimable en PDF (A4 et A5) avec QR code et consigne en français et en anglais
+- [x] Page voyageur pensée pour le mobile, sans compte ni application
+- [x] Adresse impossible à deviner : jeton aléatoire distinct de l'identifiant du logement
+- [x] Non-indexation : en-tête `X-Robots-Tag: noindex` et balise meta
+- [x] Limitation du nombre de requêtes sur les adresses de livrets
+- [x] QR code unique par logement avec `endroid/qr-code`, inchangé quand le livret est modifié
+- [x] Changement de lien en cas de fuite, avec avertissement de réimpression
+- [x] Support imprimable en PDF (A4 et A5) avec QR code et consigne en français et en anglais
 
-**Terminé quand :** un QR code imprimé se scanne sur iPhone et sur Android, et l'ancien lien ne répond plus après un changement.
+**Terminé quand :** un QR code imprimé se scanne sur iPhone et sur Android, et l'ancien lien ne répond plus après un changement. Le scan avec un iPhone et un Android reste à vérifier sur des appareils physiques.
 
 ## Phase 6 : Français et anglais
 

@@ -6,6 +6,7 @@
 
 FROM dunglas/frankenphp:1-php8.5 AS base
 RUN install-php-extensions intl pcntl pdo_pgsql zip
+RUN install-php-extensions exif gd
 WORKDIR /app
 
 # --- Dépendances PHP, sans les outils de développement ---
@@ -27,7 +28,8 @@ RUN npm ci && npm run build
 # --- Image finale : ni Composer, ni Node ---
 FROM base AS production
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr SERVER_NAME=:8080
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf 'upload_max_filesize=5M\npost_max_size=8M\n' > "$PHP_INI_DIR/conf.d/welcobook-uploads.ini"
 COPY --from=vendor /app /app
 COPY --from=assets /app/public /app/public
 # Seuls ces dossiers sont modifiables par l'utilisateur sans privilèges.

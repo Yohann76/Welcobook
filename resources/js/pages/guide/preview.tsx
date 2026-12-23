@@ -1,8 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, BookOpen, MapPin, Pencil } from 'lucide-react';
+import {
+    ArrowLeft,
+    BookOpen,
+    LayoutTemplate,
+    MapPin,
+    Pencil,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
-import { edit } from '@/routes/properties/guide';
+import { edit, editor } from '@/routes/properties/guide';
 import type { Property } from '@/types/property';
 
 type Section = {
@@ -34,19 +40,27 @@ export default function GuidePreview({
                     <ArrowLeft aria-hidden="true" className="size-4" />
                     Mes logements
                 </Link>
-                <Button asChild variant="outline">
-                    <Link
-                        href={edit({
-                            property: property.id,
-                            question: completed ? firstQuestion : undefined,
-                        })}
-                    >
-                        <Pencil aria-hidden="true" />
-                        {completed
-                            ? 'Modifier les réponses'
-                            : 'Reprendre le questionnaire'}
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline">
+                        <Link
+                            href={edit({
+                                property: property.id,
+                                question: completed ? firstQuestion : undefined,
+                            })}
+                        >
+                            <Pencil aria-hidden="true" />
+                            {completed
+                                ? 'Modifier les réponses'
+                                : 'Reprendre le questionnaire'}
+                        </Link>
+                    </Button>
+                    <Button asChild>
+                        <Link href={editor(property.id)}>
+                            <LayoutTemplate aria-hidden="true" />
+                            Personnaliser la page
+                        </Link>
+                    </Button>
+                </div>
             </div>
 
             <header className="mb-5 rounded-3xl border border-emerald-950/10 bg-emerald-50 p-6 sm:p-9 dark:border-emerald-100/15 dark:bg-emerald-950/50">

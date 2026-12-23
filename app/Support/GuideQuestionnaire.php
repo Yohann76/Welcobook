@@ -125,25 +125,56 @@ class GuideQuestionnaire
         return $questions;
     }
 
+    /** @return list<string> */
+    public static function sectionTypes(): array
+    {
+        return array_keys(self::SECTIONS);
+    }
+
     /** @return list<array{type: string, props: array{id: string}}> */
     public static function blocks(): array
     {
         return array_map(
             static fn (string $section): array => ['type' => $section, 'props' => ['id' => $section]],
-            array_keys(self::SECTIONS),
+            self::sectionTypes(),
         );
     }
 
     /**
      * Resolve block references against the current answers for the private preview.
      *
+     * @param  list<array{type: string, props: array{id: string}}>  $blocks
      * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
      */
-    public static function preview(WelcomeGuide $guide): array
+    public static function preview(WelcomeGuide $guide, array $blocks): array
+    {
+        return self::resolveSections($blocks, $guide->previewAnswer(...));
+    }
+
+    /**
+     * Include only ordinary answers from sections present in the published layout.
+     *
+     * @param  list<array{type: string, props: array{id: string}}>  $blocks
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     */
+    public static function forVisitor(WelcomeGuide $guide, array $blocks): array
+    {
+        $publishedTypes = array_column($blocks, 'type');
+        $publishedSections = array_values(array_filter(self::blocks(), static fn (array $block): bool => in_array($block['type'], $publishedTypes, true)));
+
+        return self::resolveSections($publishedSections, $guide->editableAnswer(...));
+    }
+
+    /**
+     * @param  list<array{type: string, props: array{id: string}}>  $blocks
+     * @param  callable(string): ?string  $answer
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     */
+    private static function resolveSections(array $blocks, callable $answer): array
     {
         $sections = [];
 
-        foreach ($guide->blocks as $block) {
+        foreach ($blocks as $block) {
             $section = self::SECTIONS[$block['type']] ?? null;
 
             if ($section === null) {
@@ -153,7 +184,7 @@ class GuideQuestionnaire
             $answers = [];
 
             foreach ($section['questions'] as $key => $question) {
-                $value = $guide->previewAnswer($key);
+                $value = $answer($key);
 
                 if ($value !== null) {
                     $answers[] = ['label' => $question['label'], 'value' => $value];

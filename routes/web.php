@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\GuideImageController;
+use App\Http\Controllers\GuideLayoutController;
+use App\Http\Controllers\GuideShareController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\WelcomeGuideController;
+use App\Http\Middleware\GuidePrivacyHeaders;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -19,6 +23,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('/', [PropertyController::class, 'destroy'])->name('destroy');
 
             Route::prefix('livret')->name('guide.')->group(function () {
+                Route::get('editeur', [GuideLayoutController::class, 'edit'])->name('editor');
+                Route::put('editeur', [GuideLayoutController::class, 'save'])->name('saveLayout');
+                Route::get('mise-en-page', [GuideLayoutController::class, 'preview'])->name('draft');
+                Route::get('version-publiee', [GuideLayoutController::class, 'published'])->name('published');
+                Route::post('images', [GuideImageController::class, 'store'])->middleware('throttle:20,1')->name('uploadImage');
+                Route::get('images/{image}', [GuideImageController::class, 'show'])->whereNumber('image')->name('image');
+                Route::middleware(GuidePrivacyHeaders::class)->prefix('partage')->group(function () {
+                    Route::get('/', [GuideShareController::class, 'show'])->name('share');
+                    Route::post('/', [GuideShareController::class, 'activate'])->name('activateShare');
+                    Route::put('/', [GuideShareController::class, 'rotate'])->name('rotateShare');
+                    Route::get('qr', [GuideShareController::class, 'qr'])->name('shareQr');
+                    Route::get('pdf/{format}', [GuideShareController::class, 'pdf'])->name('sharePdf');
+                });
                 Route::get('apercu', [WelcomeGuideController::class, 'preview'])->name('preview');
                 Route::get('{question?}', [WelcomeGuideController::class, 'edit'])->name('edit');
                 Route::patch('{question}', [WelcomeGuideController::class, 'update'])->name('update');

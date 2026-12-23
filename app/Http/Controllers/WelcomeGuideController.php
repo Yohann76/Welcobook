@@ -59,19 +59,12 @@ class WelcomeGuideController extends Controller
         ]);
 
         $next = DB::transaction(function () use ($property, $question, $keys, $field, $validated, $request): ?string {
-            // Lock the parent even when no guide exists yet so concurrent first answers share a single draft.
-            $lockedProperty = Property::query()->whereKey($property->getKey())->lockForUpdate()->firstOrFail();
-            $guide = $lockedProperty->welcomeGuide()->firstOrNew();
+            $guide = WelcomeGuide::lockedDraft($property);
             $index = $this->questionIndex($keys, $question, $guide->completed_steps);
-
-            if (! $guide->exists) {
-                $guide->blocks = GuideQuestionnaire::blocks();
-                $guide->schema_version = GuideQuestionnaire::SCHEMA_VERSION;
-            }
 
             $guide->recordAnswer($question, $validated[$field] ?? null, $request->boolean('remove_secret'));
             $guide->completed_steps = max($guide->completed_steps, $index + 1);
-            $lockedProperty->welcomeGuide()->save($guide);
+            $guide->save();
 
             return $keys[$index + 1] ?? null;
         });
@@ -88,7 +81,7 @@ class WelcomeGuideController extends Controller
 
         $response = Inertia::render('guide/preview', [
             'property' => $property->only(['id', 'name', 'city']),
-            'sections' => $guide !== null ? GuideQuestionnaire::preview($guide) : [],
+            'sections' => $guide !== null ? GuideQuestionnaire::preview($guide, GuideQuestionnaire::blocks()) : [],
             'completed' => ($guide->completed_steps ?? 0) >= count(GuideQuestionnaire::questions()),
             'firstQuestion' => array_key_first(GuideQuestionnaire::questions()),
         ])->toResponse($request);

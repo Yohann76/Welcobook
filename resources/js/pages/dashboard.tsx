@@ -1,9 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, BookOpen, House, MapPin, Plus } from 'lucide-react';
+import {
+    ArrowUpRight,
+    BookOpen,
+    House,
+    LayoutTemplate,
+    MapPin,
+    Plus,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { create, edit } from '@/routes/properties';
-import { edit as editGuide } from '@/routes/properties/guide';
+import { edit as editGuide, editor } from '@/routes/properties/guide';
 import type { Property } from '@/types/property';
 
 export default function Dashboard({ properties }: { properties: Property[] }) {
@@ -82,17 +89,30 @@ export default function Dashboard({ properties }: { properties: Property[] }) {
                                     </p>
                                 )}
                             </Link>
-                            <Link
-                                href={editGuide({ property: property.id })}
-                                aria-label={`Livret d’accueil – ${property.name}`}
-                                className="inline-flex items-center gap-2 border-t px-5 py-3 text-sm font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:text-emerald-200 dark:hover:bg-emerald-950/40"
-                            >
-                                <BookOpen
-                                    aria-hidden="true"
-                                    className="size-4"
-                                />
-                                Livret d’accueil
-                            </Link>
+                            <div className="flex flex-wrap divide-x border-t text-sm font-medium text-emerald-800 dark:text-emerald-200">
+                                <Link
+                                    href={editGuide({ property: property.id })}
+                                    aria-label={`Questionnaire du livret – ${property.name}`}
+                                    className="inline-flex flex-1 items-center gap-1.5 px-4 py-3 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-emerald-950/40"
+                                >
+                                    <BookOpen
+                                        aria-hidden="true"
+                                        className="size-4 shrink-0"
+                                    />
+                                    Questionnaire
+                                </Link>
+                                <Link
+                                    href={editor(property.id)}
+                                    aria-label={`Personnaliser le livret – ${property.name}`}
+                                    className="inline-flex flex-1 items-center gap-1.5 px-4 py-3 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-emerald-950/40"
+                                >
+                                    <LayoutTemplate
+                                        aria-hidden="true"
+                                        className="size-4 shrink-0"
+                                    />
+                                    Personnaliser
+                                </Link>
+                            </div>
                         </li>
                     ))}
                 </ul>
