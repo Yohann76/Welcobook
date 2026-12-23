@@ -114,12 +114,23 @@ Les projets de textes sont dans [le dossier juridique](docs/phase-8-juridique.md
 - [ ] Préparer le VPS : pare-feu, accès SSH par clé, mises à jour
 - [ ] `docker-compose.prod.yml` : proxy HTTPS, application, worker, planificateur, PostgreSQL non exposé
 - [ ] Configurer le DNS, le certificat HTTPS et les e-mails (SPF, DKIM, DMARC)
+- [ ] **Configurer les services externes avant ouverture au public : Stripe et OVHcloud SMTP**
+  - [ ] Définir les secrets dans l'environnement du serveur (fichier `.env` non versionné ou gestionnaire de secrets), jamais dans Git ni dans le frontend
+  - [ ] Définir `APP_ENV=production`, `APP_DEBUG=false` et `APP_URL=https://<domaine-final>`
+  - [ ] Configurer Stripe en mode test d'abord : `BILLING_ENABLED=true`, `STRIPE_KEY=pk_test_…`, `STRIPE_SECRET=sk_test_…`, `STRIPE_WEBHOOK_SECRET=whsec_…`
+  - [ ] Créer les deux prix récurrents dans Stripe et renseigner leurs identifiants `price_…` dans `STRIPE_PRICE_STANDARD` et `STRIPE_PRICE_UNLIMITED` (ne pas mettre les montants dans ces variables)
+  - [ ] Déclarer dans Stripe le webhook `https://<domaine-final>/stripe/webhook` avec les événements nécessaires au paiement, à l'échec et à la résiliation; mettre le secret de signature fourni dans `STRIPE_WEBHOOK_SECRET`
+  - [ ] Vérifier paiement, changement de formule, portail client, échec et résiliation en mode test; au passage en production, remplacer les clés test et le secret webhook par les valeurs du mode réel, et vérifier les identifiants `price_…` réels
+  - [ ] Configurer OVHcloud SMTP avec `MAIL_MAILER=smtp`, `MAIL_HOST=proX.mail.ovh.net` (remplacer `X` par le serveur indiqué dans OVH Manager), `MAIL_PORT=587`, `MAIL_SCHEME=smtp`, `MAIL_USERNAME=<adresse-email-OVH-complète>`, `MAIL_PASSWORD=<mot-de-passe-SMTP>`
+  - [ ] Définir `MAIL_FROM_ADDRESS=<adresse-expéditrice-autorisée>` et `MAIL_FROM_NAME=Welcobook`; vérifier que l'adresse d'expédition est autorisée par le service OVH choisi
+  - [ ] Fixer les limites d'envoi de campagne avec `CAMPAIGN_GLOBAL_INTERVAL_MINUTES` et `CAMPAIGN_GLOBAL_DAILY_LIMIT` selon les limites du contrat OVH et la réputation du domaine; commencer bas et augmenter progressivement
+  - [ ] Vérifier la connexion SMTP et les e-mails transactionnels, puis envoyer une campagne pilote limitée avant tout envoi plus large
+  - [ ] Garder `MAIL_PASSWORD`, `STRIPE_SECRET` et `STRIPE_WEBHOOK_SECRET` confidentiels; après leur ajout ou changement, reconstruire le cache de configuration Laravel sur le serveur et vérifier les journaux sans afficher les secrets
 - [ ] Déploiement automatisé avec migrations et retour arrière possible
 - [ ] Sauvegardes chiffrées hors du serveur (base, images, clé `APP_KEY` à part), avec test de restauration
 - [ ] Suivi des erreurs, surveillance de disponibilité et journaux
-- [ ] Passer Stripe en mode réel
 
-**Terminé quand :** un vrai paiement et un vrai scan fonctionnent sur le domaine définitif, et une sauvegarde a été restaurée.
+**Terminé quand :** Stripe réel traite un paiement et les webhooks attendus, OVHcloud SMTP envoie correctement les e-mails prévus, un vrai scan fonctionne sur le domaine définitif et une sauvegarde a été restaurée.
 
 ## Hors version 1
 
