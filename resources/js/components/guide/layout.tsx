@@ -30,6 +30,7 @@ export type GuideSection = {
     id: SectionType;
     title: string;
     answers: { label: string; value: string }[];
+    equipment?: { name: string; manual: string }[];
 };
 
 type GuideBlocks = Record<SectionType, object> & {
@@ -91,22 +92,49 @@ export function makeGuideConfig(
                         <h2>{title}</h2>
                     </div>
                     {content ? (
-                        <dl className="guide-answers">
-                            {content.answers.map(({ label, value }) => (
-                                <div key={label}>
-                                    <dt
-                                        className={
-                                            label === title
-                                                ? 'sr-only'
-                                                : undefined
-                                        }
-                                    >
-                                        {label}
-                                    </dt>
-                                    <dd>{value}</dd>
+                        <>
+                            {content.answers.length > 0 && (
+                                <dl className="guide-answers">
+                                    {content.answers.map(({ label, value }) => (
+                                        <div key={label}>
+                                            <dt
+                                                className={
+                                                    label === title
+                                                        ? 'sr-only'
+                                                        : undefined
+                                                }
+                                            >
+                                                {label}
+                                            </dt>
+                                            <dd>{value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            )}
+                            {content.equipment && (
+                                <div className="guide-equipment-list">
+                                    {content.equipment.map(
+                                        ({ name, manual }, index) =>
+                                            manual.trim() ? (
+                                                <details
+                                                    className="guide-equipment"
+                                                    key={`${name}-${index}`}
+                                                >
+                                                    <summary>{name}</summary>
+                                                    <p>{manual}</p>
+                                                </details>
+                                            ) : (
+                                                <p
+                                                    className="guide-equipment-name"
+                                                    key={`${name}-${index}`}
+                                                >
+                                                    {name}
+                                                </p>
+                                            ),
+                                    )}
                                 </div>
-                            ))}
-                        </dl>
+                            )}
+                        </>
                     ) : (
                         <p className="guide-placeholder">
                             Cette rubrique se remplit depuis le questionnaire.

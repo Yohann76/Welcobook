@@ -14,6 +14,24 @@ class GuideQuestionnaire
 
     public const LONG_ANSWER_LIMIT = 2000;
 
+    /** A practical checklist size for one rental while still allowing unusual equipment. */
+    public const MAX_EQUIPMENT_ITEMS = 30;
+
+    public const EQUIPMENT_OPTIONS = [
+        'Machine à café',
+        'Four',
+        'Plaques de cuisson',
+        'Lave-vaisselle',
+        'Lave-linge',
+        'Sèche-linge',
+        'Télévision',
+        'Chauffage',
+        'Climatisation',
+        'Poêle ou cheminée',
+        'Piscine',
+        'Spa ou jacuzzi',
+    ];
+
     private const SECTIONS = [
         'welcome' => [
             'title' => 'Bienvenue',
@@ -66,9 +84,10 @@ class GuideQuestionnaire
             'questions' => [
                 'amenities' => [
                     'label' => 'Équipements',
-                    'prompt' => 'Quels équipements demandent une explication ?',
-                    'example' => 'La machine à café est dans la cuisine. Les capsules se trouvent dans le premier tiroir.',
-                    'input' => 'textarea',
+                    'prompt' => 'Quels équipements souhaitez-vous présenter ?',
+                    'example' => null,
+                    'input' => 'amenities',
+                    'hint' => 'Sélectionnez les équipements du logement, puis ajoutez une notice de fonctionnement pour chacun.',
                 ],
             ],
         ],
@@ -131,6 +150,48 @@ class GuideQuestionnaire
         return array_keys(self::SECTIONS);
     }
 
+    /** @param string|list<array{name: string, manual?: ?string}>|null $answer
+     * @return list<array{name: string, manual: string}>
+     */
+    public static function equipmentFromAnswer(string|array|null $answer): array
+    {
+        if ($answer === null || (is_string($answer) && trim($answer) === '')) {
+            return [];
+        }
+
+        if (is_string($answer)) {
+            $decoded = json_decode($answer, true);
+
+            if (! is_array($decoded)) {
+                return [['name' => 'Équipements', 'manual' => $answer]];
+            }
+        } else {
+            $decoded = $answer;
+        }
+
+        $equipment = [];
+
+        foreach ($decoded as $item) {
+            if (! is_array($item) || ! is_string($item['name'] ?? null)) {
+                continue;
+            }
+
+            $name = trim($item['name']);
+
+            if ($name === '') {
+                continue;
+            }
+
+            $manual = $item['manual'] ?? '';
+            $equipment[] = [
+                'name' => $name,
+                'manual' => is_string($manual) ? $manual : '',
+            ];
+        }
+
+        return $equipment;
+    }
+
     /** @return list<array{type: string, props: array{id: string}}> */
     public static function blocks(): array
     {
@@ -144,7 +205,7 @@ class GuideQuestionnaire
      * Resolve block references against the current answers for the private preview.
      *
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     public static function preview(WelcomeGuide $guide, array $blocks): array
     {
@@ -155,20 +216,22 @@ class GuideQuestionnaire
      * Include only ordinary answers from sections present in the published layout.
      *
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     public static function forVisitor(WelcomeGuide $guide, array $blocks): array
     {
         $publishedTypes = array_column($blocks, 'type');
         $publishedSections = array_values(array_filter(self::blocks(), static fn (array $block): bool => in_array($block['type'], $publishedTypes, true)));
 
-        return self::resolveSections($publishedSections, $guide->editableAnswer(...));
+        return self::resolveSections($publishedSections, static fn (string $key): string|array|null => $key === 'amenities'
+            ? $guide->editableEquipment()
+            : $guide->editableAnswer($key));
     }
 
     /**
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
-     * @param  callable(string): ?string  $answer
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>}>
+     * @param  callable(string): (string|list<array{name: string, manual: string}>|null)  $answer
+     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     private static function resolveSections(array $blocks, callable $answer): array
     {
@@ -182,22 +245,35 @@ class GuideQuestionnaire
             }
 
             $answers = [];
+            $equipment = [];
 
             foreach ($section['questions'] as $key => $question) {
                 $value = $answer($key);
 
-                if ($value !== null) {
+                if ($key === 'amenities') {
+                    $equipment = self::equipmentFromAnswer($value);
+
+                    continue;
+                }
+
+                if (is_string($value)) {
                     $answers[] = ['label' => $question['label'], 'value' => $value];
                 }
             }
 
-            if ($answers !== []) {
-                $sections[] = [
+            if ($answers !== [] || $equipment !== []) {
+                $resolved = [
                     'id' => $block['props']['id'],
                     'title' => $section['title'],
                     'question' => array_key_first($section['questions']),
                     'answers' => $answers,
                 ];
+
+                if ($equipment !== []) {
+                    $resolved['equipment'] = $equipment;
+                }
+
+                $sections[] = $resolved;
             }
         }
 

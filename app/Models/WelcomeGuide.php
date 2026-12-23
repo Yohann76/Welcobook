@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Property $property
  * @property string|null $share_token
  * @property string|null $share_token_hash
- * @property array<string, string> $answers
+ * @property array<string, string|list<array{name: string, manual: string}>> $answers
  * @property list<Block> $blocks
  * @property array{palette: string, font: string}|null $theme
  * @property array{blocks: list<Block>, theme: array{palette: string, font: string}}|null $published_layout
@@ -117,7 +117,15 @@ class WelcomeGuide extends Model
     /** Read ordinary answers without accessing the dedicated encrypted columns. */
     public function editableAnswer(string $key): ?string
     {
-        return in_array($key, self::SECRET_COLUMNS, true) ? null : ($this->answers[$key] ?? null);
+        $answer = $this->answers[$key] ?? null;
+
+        return in_array($key, self::SECRET_COLUMNS, true) || ! is_string($answer) ? null : $answer;
+    }
+
+    /** @return list<array{name: string, manual: string}> */
+    public function editableEquipment(): array
+    {
+        return GuideQuestionnaire::equipmentFromAnswer($this->answers['amenities'] ?? null);
     }
 
     /** Detect a saved secret without decrypting it for the questionnaire or preview. */
@@ -127,13 +135,14 @@ class WelcomeGuide extends Model
     }
 
     /** Show whether the host supplied the code without putting it in the page history. */
-    public function previewAnswer(string $key): ?string
+    /** @return string|list<array{name: string, manual: string}>|null */
+    public function previewAnswer(string $key): string|array|null
     {
         if (in_array($key, self::SECRET_COLUMNS, true)) {
             return $this->hasSecret($key) ? 'Enregistré · masqué dans cet aperçu' : null;
         }
 
-        return $this->editableAnswer($key);
+        return $key === 'amenities' ? $this->editableEquipment() : $this->editableAnswer($key);
     }
 
     /** Leaving a secret blank preserves it unless the host explicitly removes it. */
@@ -153,6 +162,26 @@ class WelcomeGuide extends Model
             unset($answers[$key]);
         } else {
             $answers[$key] = $value;
+        }
+
+        $this->answers = $answers;
+    }
+
+    /** @param list<array{name: string, manual?: ?string}> $equipment */
+    public function recordEquipment(array $equipment): void
+    {
+        $answers = $this->answers;
+
+        if ($equipment === []) {
+            unset($answers['amenities']);
+        } else {
+            $answers['amenities'] = array_map(
+                static fn (array $item): array => [
+                    'name' => trim($item['name']),
+                    'manual' => $item['manual'] ?? '',
+                ],
+                $equipment,
+            );
         }
 
         $this->answers = $answers;

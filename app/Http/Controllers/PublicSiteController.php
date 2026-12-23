@@ -64,8 +64,10 @@ class PublicSiteController extends Controller
                     ['id' => 'wifi', 'title' => 'Wi-Fi', 'answers' => [
                         ['label' => 'Nom du réseau', 'value' => 'Clos-des-Oliviers-Invites'],
                     ]],
-                    ['id' => 'amenities', 'title' => 'Équipements', 'answers' => [
-                        ['label' => 'Cuisine et terrasse', 'value' => 'Le café est près de la cafetière. Les coussins pour la terrasse sont dans le banc de l’entrée.'],
+                    ['id' => 'amenities', 'title' => 'Équipements', 'answers' => [], 'equipment' => [
+                        ['name' => 'Machine à café', 'manual' => 'Remplissez le réservoir avec de l’eau fraîche. Placez une capsule, puis appuyez sur le bouton avec la grande tasse. Les capsules sont dans le tiroir sous le plan de travail.'],
+                        ['name' => 'Lave-vaisselle', 'manual' => 'Les pastilles sont sous l’évier. Le programme Éco se lance avec le bouton situé à gauche, puis Start. Vous pouvez le laisser tourner en quittant le logement.'],
+                        ['name' => 'Climatisation', 'manual' => 'La télécommande est posée sur la console. Réglez une température autour de 25 °C et pensez à fermer les fenêtres pendant son utilisation.'],
                     ]],
                     ['id' => 'rules', 'title' => 'Règlement intérieur', 'answers' => [
                         ['label' => 'Voisinage', 'value' => 'Merci de limiter le bruit à l’extérieur après 22 h.'],

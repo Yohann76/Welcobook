@@ -133,7 +133,12 @@
     color: #fff;
     background-color: #3d5a50;
     background-image:
-        linear-gradient(90deg, rgb(16 30 27 / 67%) 0%, rgb(16 30 27 / 30%) 63%, rgb(16 30 27 / 8%) 100%),
+        linear-gradient(
+            90deg,
+            rgb(16 30 27 / 67%) 0%,
+            rgb(16 30 27 / 30%) 63%,
+            rgb(16 30 27 / 8%) 100%
+        ),
         linear-gradient(0deg, rgb(16 30 27 / 43%) 0%, transparent 76%),
         var(--guide-scenery);
     background-position: center;
@@ -283,6 +288,63 @@
     gap: 0.75rem;
 }
 
+.guide-equipment-list {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.guide-equipment,
+.guide-equipment-name {
+    border: 1px solid var(--guide-border);
+    border-radius: 0.85rem;
+    background: var(--guide-paper);
+}
+
+.guide-equipment summary,
+.guide-equipment-name {
+    padding: 0.85rem 1rem;
+    color: var(--guide-accent);
+    font-weight: 650;
+}
+
+.guide-equipment summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.guide-equipment summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-equipment summary::after {
+    float: right;
+    content: '+';
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+
+.guide-equipment[open] summary::after {
+    content: '−';
+}
+
+.guide-equipment summary:focus-visible {
+    border-radius: 0.8rem;
+    outline: 2px solid var(--guide-accent);
+    outline-offset: 2px;
+}
+
+.guide-equipment > p {
+    padding: 0 1rem 1rem;
+    color: var(--guide-ink);
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.guide-equipment-name {
+    margin: 0;
+}
+
 .guide-answers dt {
     color: var(--guide-muted);
     font-size: 0.86rem;
@@ -360,7 +422,9 @@
     padding: 0.3rem 0.7rem;
     color: #214536;
     text-decoration: none;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
 }
 
 .demo-themes a:hover,
