@@ -1,11 +1,6 @@
-import { Render } from '@puckeditor/core';
 import { createRoot } from 'react-dom/client';
-import {
-    makeGuideConfig,
-    toEditorData,
-    type GuideLayout,
-    type GuideSection,
-} from '@/components/guide/layout';
+import type { GuideLayout, GuideSection } from '@/components/guide/layout';
+import GuideView from '@/components/guide/view';
 import type { Property } from '@/types/property';
 
 type VisitorGuide = {
@@ -23,13 +18,11 @@ if (element && data) {
 
     createRoot(element).render(
         <main className="guide-visitor">
-            <Render
-                config={makeGuideConfig(
-                    guide.property,
-                    guide.sections,
-                    (id) => guide.images[id],
-                )}
-                data={toEditorData(guide.layout)}
+            <GuideView
+                property={guide.property}
+                layout={guide.layout}
+                sections={guide.sections}
+                imageUrl={(id) => guide.images[id]}
             />
         </main>,
     );

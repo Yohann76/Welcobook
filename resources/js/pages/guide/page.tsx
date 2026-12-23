@@ -1,12 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { Render } from '@puckeditor/core';
 import { ArrowLeft, Monitor, QrCode, Smartphone } from 'lucide-react';
 import { useState } from 'react';
-import {
-    makeGuideConfig,
-    toEditorData,
-    type GuideProps,
-} from '@/components/guide/layout';
+import type { GuideProps } from '@/components/guide/layout';
+import GuideView from '@/components/guide/view';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import {
@@ -91,13 +87,15 @@ export default function GuidePage({
             </header>
 
             <div
-                className={`mx-auto overflow-hidden rounded-3xl border shadow-sm ${mobile ? 'max-w-[390px]' : 'max-w-4xl'}`}
+                className={`mx-auto overflow-clip rounded-3xl border shadow-sm ${mobile ? 'max-w-[390px]' : 'max-w-4xl'}`}
             >
-                <Render
-                    config={makeGuideConfig(property, sections, (id) =>
-                        image.url({ property: property.id, image: id }),
-                    )}
-                    data={toEditorData(layout)}
+                <GuideView
+                    property={property}
+                    layout={layout}
+                    sections={sections}
+                    imageUrl={(id) =>
+                        image.url({ property: property.id, image: id })
+                    }
                 />
             </div>
         </main>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\GuideLayout;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -74,6 +75,119 @@ test('layout saves reject unsupported blocks unsafe links and stale revisions', 
 
     $this->put($url, [...$payload, 'blocks' => []])->assertSessionHasErrors('revision');
     expect($property->welcomeGuide()->sole()->layout_revision)->toBe(1);
+});
+
+test('a free section and chosen icons are saved and shown to visitors', function () {
+    $host = User::factory()->create();
+    $property = $host->properties()->create(['name' => 'Le Gîte']);
+    $this->actingAs($host);
+
+    $this->put(route('properties.guide.saveLayout', $property), [
+        'revision' => 0,
+        'publish' => true,
+        'theme' => ['palette' => 'sage', 'font' => 'sans'],
+        'blocks' => [
+            ['type' => 'section', 'props' => ['id' => 'section-1', 'icon' => 'parking', 'title' => 'Se garer', 'text' => 'Dans la cour.']],
+            ['type' => 'wifi', 'props' => ['id' => 'wifi', 'icon' => 'star']],
+            ['type' => 'rules', 'props' => ['id' => 'rules', 'icon' => null]],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $this->get(route('properties.guide.published', $property))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('layout.blocks.0.props.title', 'Se garer')
+            ->where('layout.blocks.0.props.icon', 'parking')
+            ->where('layout.blocks.1.props.icon', 'star')
+            ->missing('layout.blocks.2.props.icon'));
+});
+
+test('an unknown icon is rejected', function () {
+    $host = User::factory()->create();
+    $property = $host->properties()->create(['name' => 'Le Gîte']);
+
+    $this->actingAs($host)->put(route('properties.guide.saveLayout', $property), [
+        'revision' => 0,
+        'publish' => false,
+        'theme' => ['palette' => 'sage', 'font' => 'sans'],
+        'blocks' => [['type' => 'section', 'props' => ['id' => 'section-1', 'icon' => 'rocket']]],
+    ])->assertSessionHasErrors('blocks.0.props.icon');
+});
+
+test('the editor and the server offer the same icons', function () {
+    preg_match_all('/^    (\w+): \{ icon:/m', (string) file_get_contents(resource_path('js/components/guide/icons.ts')), $matches);
+
+    expect($matches[1])->toBe(GuideLayout::ICONS);
+});
+
+test('questionnaire sections can be rewritten without leaking the replaced text', function () {
+    $host = User::factory()->create();
+    $property = $host->properties()->create(['name' => 'Le Gîte']);
+    $this->actingAs($host);
+    $this->patch(route('properties.guide.update', [$property, 'welcome_message']), ['answer' => 'Ancien message']);
+    $this->patch(route('properties.guide.update', [$property, 'arrival_instructions']), ['answer' => 'Des 16 h'])->assertSessionHasNoErrors();
+    $imageId = $this->postJson(route('properties.guide.uploadImage', $property), [
+        'image' => UploadedFile::fake()->image('salon.jpg', 600, 400),
+    ])->json('id');
+
+    $this->put(route('properties.guide.saveLayout', $property), [
+        'revision' => 0,
+        'publish' => true,
+        'theme' => ['palette' => 'sage', 'font' => 'sans'],
+        'blocks' => [
+            ['type' => 'welcome', 'props' => [
+                'id' => 'welcome', 'title' => 'Chez nous', 'note' => 'À bientôt', 'image' => $imageId,
+                'answers' => ['welcome_message' => 'Nouveau message', 'wifi_password' => 'interdit'],
+            ]],
+            ['type' => 'amenities', 'props' => ['id' => 'amenities', 'equipment' => [['name' => 'Four', 'manual' => null]]]],
+            ['type' => 'arrival', 'props' => ['id' => 'arrival', 'answers' => ['arrival_instructions' => null]]],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $this->get(route('properties.guide.published', $property))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('layout.blocks.0.props.title', 'Chez nous')
+            ->where('layout.blocks.0.props.answers', ['welcome_message' => 'Nouveau message'])
+            ->where('layout.blocks.1.props.equipment.0.name', 'Four')
+            ->missing('layout.blocks.2.props.answers'));
+
+    $this->post(route('properties.guide.activateShare', $property));
+    $url = $property->welcomeGuide()->sole()->shareUrl();
+
+    $this->get($url)->assertOk()
+        ->assertSee('Nouveau message')
+        ->assertSee('Des 16 h')
+        ->assertDontSee('Ancien message')
+        ->assertDontSee('interdit');
+    // A picture placed on a section is served to visitors like any other.
+    $this->get($url.'/image/'.$imageId)->assertOk();
+});
+
+test('page breaks are saved in order and reach visitors under the same link', function () {
+    $host = User::factory()->create();
+    $property = $host->properties()->create(['name' => 'Le Gîte']);
+    $this->actingAs($host);
+
+    $this->put(route('properties.guide.saveLayout', $property), [
+        'revision' => 0,
+        'publish' => true,
+        'theme' => ['palette' => 'sage', 'font' => 'sans'],
+        'blocks' => [
+            ['type' => 'page', 'props' => ['id' => 'home', 'title' => 'Bienvenue chez nous', 'icon' => 'star']],
+            ['type' => 'wifi', 'props' => ['id' => 'wifi']],
+            ['type' => 'page', 'props' => ['id' => 'page-1', 'title' => 'Activites du coin', 'icon' => 'hiking']],
+            ['type' => 'section', 'props' => ['id' => 'section-1', 'title' => 'Balades']],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $this->post(route('properties.guide.activateShare', $property));
+
+    $this->get($property->welcomeGuide()->sole()->shareUrl())->assertOk()->assertSee('Activites du coin');
+    $this->get(route('properties.guide.published', $property))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('layout.blocks.0.props.title', 'Bienvenue chez nous')
+            ->where('layout.blocks.2.type', 'page')
+            ->where('layout.blocks.2.props.icon', 'hiking')
+            ->where('layout.blocks.3.type', 'section'));
 });
 
 test('only the owner can edit and publish a guide', function () {

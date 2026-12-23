@@ -72,7 +72,7 @@ export default function GuideImageField({
     }
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-2" data-edit-target="image">
             <FieldLabel label="Importer une image">
                 <Input
                     type="file"
@@ -85,6 +85,15 @@ export default function GuideImageField({
                     }}
                 />
             </FieldLabel>
+            {value && (
+                <button
+                    type="button"
+                    onClick={() => onChange(null)}
+                    className="text-sm underline"
+                >
+                    Retirer l’image
+                </button>
+            )}
             {busy && (
                 <p role="status" className="text-sm">
                     Import en cours…

@@ -144,6 +144,18 @@ class GuideQuestionnaire
         return $questions;
     }
 
+    /**
+     * Answers of a section that the host may rewrite in the editor: codes and passwords are excluded.
+     *
+     * @return list<string>
+     */
+    public static function rewritableKeys(string $section): array
+    {
+        $questions = self::SECTIONS[$section]['questions'] ?? [];
+
+        return array_keys(array_filter($questions, static fn (array $question): bool => ! in_array($question['input'], ['password', 'amenities'], true)));
+    }
+
     /** @return list<string> */
     public static function sectionTypes(): array
     {
@@ -205,7 +217,7 @@ class GuideQuestionnaire
      * Resolve block references against the current answers for the private preview.
      *
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
+     * @return list<array{id: string, title: string, question: string, answers: list<array{key: string, label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     public static function preview(WelcomeGuide $guide, array $blocks): array
     {
@@ -216,22 +228,51 @@ class GuideQuestionnaire
      * Include only ordinary answers from sections present in the published layout.
      *
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
+     * @return list<array{id: string, title: string, question: string, answers: list<array{key: string, label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     public static function forVisitor(WelcomeGuide $guide, array $blocks): array
     {
         $publishedTypes = array_column($blocks, 'type');
         $publishedSections = array_values(array_filter(self::blocks(), static fn (array $block): bool => in_array($block['type'], $publishedTypes, true)));
 
-        return self::resolveSections($publishedSections, static fn (string $key): string|array|null => $key === 'amenities'
+        $sections = self::resolveSections($publishedSections, static fn (string $key): string|array|null => $key === 'amenities'
             ? $guide->editableEquipment()
             : $guide->editableAnswer($key));
+
+        return self::withoutRewritten($sections, $blocks);
+    }
+
+    /**
+     * A rewritten answer must not travel to visitors in the page source. It is only dropped
+     * when every block of its section rewrites it, since duplicated blocks share the answers.
+     *
+     * @param  list<array{id: string, title: string, question: string, answers: list<array{key: string, label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>  $sections
+     * @param  list<array{type: string, props: array<string, mixed>}>  $blocks
+     * @return list<array{id: string, title: string, question: string, answers: list<array{key: string, label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
+     */
+    private static function withoutRewritten(array $sections, array $blocks): array
+    {
+        return array_map(static function (array $section) use ($blocks): array {
+            $sameSection = array_filter($blocks, static fn (array $block): bool => $block['type'] === $section['id']);
+            $alwaysRewritten = static fn (callable $rewrites): bool => array_filter($sameSection, static fn (array $block): bool => ! $rewrites($block['props'])) === [];
+
+            $section['answers'] = array_values(array_filter(
+                $section['answers'],
+                static fn (array $answer): bool => ! $alwaysRewritten(static fn (array $props): bool => isset($props['answers'][$answer['key']])),
+            ));
+
+            if ($alwaysRewritten(static fn (array $props): bool => isset($props['equipment']))) {
+                unset($section['equipment']);
+            }
+
+            return $section;
+        }, $sections);
     }
 
     /**
      * @param  list<array{type: string, props: array{id: string}}>  $blocks
      * @param  callable(string): (string|list<array{name: string, manual: string}>|null)  $answer
-     * @return list<array{id: string, title: string, question: string, answers: list<array{label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
+     * @return list<array{id: string, title: string, question: string, answers: list<array{key: string, label: string, value: string}>, equipment?: list<array{name: string, manual: string}>}>
      */
     private static function resolveSections(array $blocks, callable $answer): array
     {
@@ -257,7 +298,7 @@ class GuideQuestionnaire
                 }
 
                 if (is_string($value)) {
-                    $answers[] = ['label' => $question['label'], 'value' => $value];
+                    $answers[] = ['key' => $key, 'label' => $question['label'], 'value' => $value];
                 }
             }
 

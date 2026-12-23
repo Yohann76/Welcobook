@@ -1,40 +1,32 @@
-import type { Config, Data } from '@puckeditor/core';
-import {
-    ArrowUpRight,
-    BookOpen,
-    Coffee,
-    House,
-    KeyRound,
-    MapPin,
-    MessageCircle,
-    Shield,
-    Wifi,
-} from 'lucide-react';
-import type { ReactElement } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { Config, CustomField, Data, Fields } from '@puckeditor/core';
+import { ArrowUpRight, BookOpen, MapPin } from 'lucide-react';
+import type { ReactElement, ReactNode } from 'react';
 import type { Property } from '@/types/property';
+import GuideIconField from './icon-field';
+import { guideIcons, type GuideIconName } from './icons';
+import { pageIcon, pageTitle, type GuidePageInfo } from './pages';
+import {
+    sectionBlocks,
+    type GuideSection,
+    type SectionOverrides,
+    type SectionType,
+} from './questionnaire';
+import { AnswersField, EquipmentField } from './section-fields';
 import './layout.css';
 
-const sectionBlocks = {
-    welcome: { title: 'Bienvenue', icon: MessageCircle },
-    arrival: { title: 'Arrivée et départ', icon: KeyRound },
-    wifi: { title: 'Wi-Fi', icon: Wifi },
-    amenities: { title: 'Équipements', icon: House },
-    rules: { title: 'Règlement intérieur', icon: Shield },
-    contacts: { title: 'Contacts et urgences', icon: MessageCircle },
-    recommendations: { title: 'Bonnes adresses', icon: Coffee },
-};
+export type { GuideSection };
 
-type SectionType = keyof typeof sectionBlocks;
+type IconProps = { icon?: GuideIconName | null };
 
-export type GuideSection = {
-    id: SectionType;
-    title: string;
-    answers: { label: string; value: string }[];
-    equipment?: { name: string; manual: string }[];
-};
-
-type GuideBlocks = Record<SectionType, object> & {
-    heading: { text?: string | null };
+type GuideBlocks = Record<SectionType, SectionOverrides> & {
+    section: IconProps & {
+        title?: string | null;
+        text?: string | null;
+        image?: number | null;
+        alt?: string | null;
+    };
+    heading: IconProps & { text?: string | null };
     text: { text?: string | null };
     image: { image?: number | null; alt?: string | null };
     link: { text?: string | null; url?: string | null };
@@ -67,83 +59,226 @@ export function toEditorData(layout: GuideLayout): GuideData {
     return { content: layout.blocks, root: { props: layout.theme } };
 }
 
+function iconField(
+    emptyLabel: string,
+): CustomField<GuideIconName | null | undefined> {
+    return {
+        type: 'custom',
+        label: 'Icône',
+        render: ({ value, onChange }) => (
+            <GuideIconField
+                value={value}
+                onChange={onChange}
+                emptyLabel={emptyLabel}
+            />
+        ),
+    };
+}
+
+/** The badge shown on the left of a title. */
+function TitleIcon({ name }: { name: GuideIconName }) {
+    return (
+        <span className="guide-icon" data-edit-field="icon">
+            <FontAwesomeIcon icon={guideIcons[name].icon} aria-hidden="true" />
+        </span>
+    );
+}
+
 export function makeGuideConfig(
     property: Pick<Property, 'name' | 'city'>,
     sections: GuideSection[],
     imageUrl: (id: number) => string | undefined,
     imageField?: ImageField,
+    /** Set for a multi-page guide. The editor passes `onSelect` to switch pages itself. */
+    navigation?: {
+        pages: GuidePageInfo[];
+        currentId: string;
+        onSelect?: (id: string) => void;
+    },
+    /** Editor tools shown under the last block; readers never get any. */
+    footer?: ReactNode,
 ): Config<GuideBlocks, GuideTheme> {
-    const section = (type: SectionType) => ({
-        label: sectionBlocks[type].title,
-        render: ({ puck }: { puck: { isEditing?: boolean } }) => {
-            const content = sections.find((item) => item.id === type);
-            const { icon: Icon, title } = sectionBlocks[type];
+    const currentIndex =
+        navigation?.pages.findIndex(
+            (page) => page.id === navigation.currentId,
+        ) ?? -1;
+    const currentPage = navigation?.pages[currentIndex];
 
-            if (!content && !puck.isEditing) {
-                return <></>;
-            }
+    const pickImage: CustomField<number | null | undefined> = {
+        type: 'custom',
+        label: 'Image',
+        render: ({ value, onChange }) => imageField?.(value, onChange) ?? <></>,
+    };
 
-            return (
-                <section className="guide-card">
-                    <div className="guide-card-heading">
-                        <span className="guide-icon">
-                            <Icon aria-hidden="true" size={20} />
-                        </span>
-                        <h2>{title}</h2>
-                    </div>
-                    {content ? (
-                        <>
-                            {content.answers.length > 0 && (
-                                <dl className="guide-answers">
-                                    {content.answers.map(({ label, value }) => (
-                                        <div key={label}>
-                                            <dt
-                                                className={
-                                                    label === title
-                                                        ? 'sr-only'
-                                                        : undefined
-                                                }
-                                            >
-                                                {label}
-                                            </dt>
-                                            <dd>{value}</dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                            )}
-                            {content.equipment && (
-                                <div className="guide-equipment-list">
-                                    {content.equipment.map(
-                                        ({ name, manual }, index) =>
-                                            manual.trim() ? (
-                                                <details
-                                                    className="guide-equipment"
-                                                    key={`${name}-${index}`}
-                                                >
-                                                    <summary>{name}</summary>
-                                                    <p>{manual}</p>
-                                                </details>
-                                            ) : (
-                                                <p
-                                                    className="guide-equipment-name"
-                                                    key={`${name}-${index}`}
-                                                >
-                                                    {name}
-                                                </p>
-                                            ),
-                                    )}
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <p className="guide-placeholder">
-                            Cette rubrique se remplit depuis le questionnaire.
-                        </p>
-                    )}
-                </section>
-            );
-        },
-    });
+    const picture = (
+        imageId: number | null | undefined,
+        alt: string | null | undefined,
+    ) => {
+        const src = imageId ? imageUrl(imageId) : undefined;
+
+        return src ? (
+            <img
+                className="guide-photo"
+                data-edit-field="image"
+                src={src}
+                alt={alt ?? ''}
+                loading="lazy"
+            />
+        ) : null;
+    };
+
+    const rubric = (type: SectionType) => {
+        const definition = sectionBlocks[type];
+        const questions: Record<string, string> = definition.questions;
+        const content = sections.find((item) => item.id === type);
+        const currentAnswers = Object.fromEntries(
+            content?.answers.map(({ key, value }) => [key, value]) ?? [],
+        );
+
+        const fields: Fields<SectionOverrides> = {
+            icon: iconField('Icône par défaut'),
+            title: { type: 'text', label: `Titre (${definition.title})` },
+            answers: {
+                type: 'custom',
+                label: 'Textes',
+                visible: Object.keys(questions).length > 0,
+                render: ({ value, onChange }) => (
+                    <AnswersField
+                        questions={questions}
+                        current={currentAnswers}
+                        value={value}
+                        onChange={onChange}
+                    />
+                ),
+            },
+            equipment: {
+                type: 'custom',
+                label: 'Équipements',
+                visible: type === 'amenities',
+                render: ({ value, onChange }) => (
+                    <EquipmentField
+                        current={content?.equipment ?? []}
+                        value={value}
+                        onChange={onChange}
+                    />
+                ),
+            },
+            note: { type: 'textarea', label: 'Texte complémentaire' },
+            image: pickImage,
+            alt: { type: 'text', label: 'Description de l’image' },
+        };
+
+        return {
+            label: definition.title,
+            fields,
+            render: ({
+                icon,
+                title,
+                answers,
+                equipment,
+                note,
+                image: imageId,
+                alt,
+                puck,
+            }: SectionOverrides & { puck: { isEditing?: boolean } }) => {
+                const heading = title || definition.title;
+                // Answers that are secret are not editable and always come from the server.
+                const shownAnswers = [
+                    ...Object.entries(questions).map(([key, label]) => ({
+                        key,
+                        label,
+                        value: answers?.[key] || currentAnswers[key],
+                    })),
+                    ...(content?.answers.filter(
+                        ({ key }) => !(key in questions),
+                    ) ?? []),
+                ].filter(({ value }) => value);
+                const shownEquipment = equipment?.length
+                    ? equipment
+                    : (content?.equipment ?? []);
+                const photo = picture(imageId, alt);
+                const isEmpty =
+                    !shownAnswers.length &&
+                    !shownEquipment.length &&
+                    !note &&
+                    !photo;
+
+                if (isEmpty && !puck.isEditing) {
+                    return <></>;
+                }
+
+                return (
+                    <section className="guide-card">
+                        <div className="guide-card-heading">
+                            <TitleIcon name={icon ?? definition.icon} />
+                            <h2 data-edit-field="title">{heading}</h2>
+                        </div>
+                        {photo}
+                        {shownAnswers.length > 0 && (
+                            <dl className="guide-answers">
+                                {shownAnswers.map(({ key, label, value }) => (
+                                    <div
+                                        key={key}
+                                        data-edit-field={`answer-${key}`}
+                                    >
+                                        <dt
+                                            className={
+                                                label === heading
+                                                    ? 'sr-only'
+                                                    : undefined
+                                            }
+                                        >
+                                            {label}
+                                        </dt>
+                                        <dd>{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+                        {shownEquipment.length > 0 && (
+                            <div
+                                className="guide-equipment-list"
+                                data-edit-field="equipment"
+                            >
+                                {shownEquipment.map(({ name, manual }, index) =>
+                                    manual?.trim() ? (
+                                        <details
+                                            className="guide-equipment"
+                                            key={`${name}-${index}`}
+                                        >
+                                            <summary>{name}</summary>
+                                            <p>{manual}</p>
+                                        </details>
+                                    ) : (
+                                        <p
+                                            className="guide-equipment-name"
+                                            key={`${name}-${index}`}
+                                        >
+                                            {name}
+                                        </p>
+                                    ),
+                                )}
+                            </div>
+                        )}
+                        {note && (
+                            <p
+                                className="guide-section-text"
+                                data-edit-field="note"
+                            >
+                                {note}
+                            </p>
+                        )}
+                        {isEmpty && (
+                            <p className="guide-placeholder">
+                                Complétez cette rubrique ici ou depuis le
+                                questionnaire.
+                            </p>
+                        )}
+                    </section>
+                );
+            },
+        };
+    };
 
     return {
         categories: {
@@ -161,7 +296,7 @@ export function makeGuideConfig(
             },
             free: {
                 title: 'Blocs libres',
-                components: ['heading', 'text', 'image', 'link'],
+                components: ['section', 'heading', 'text', 'image', 'link'],
             },
         },
         root: {
@@ -197,41 +332,122 @@ export function makeGuideConfig(
                     data-font={font ?? 'sans'}
                 >
                     <div className="guide-content">
-                        <header className="guide-hero">
-                            <p className="guide-kicker">
-                                <BookOpen aria-hidden="true" size={17} />
-                                Livret d’accueil
-                            </p>
-                            <h1>{property.name}</h1>
-                            {property.city && (
-                                <p className="guide-city">
-                                    <MapPin aria-hidden="true" size={16} />
-                                    {property.city}
+                        {navigation && (
+                            <nav
+                                className="guide-nav"
+                                aria-label="Pages du livret"
+                            >
+                                {navigation.pages.map((page, index) => (
+                                    <a
+                                        key={page.id}
+                                        href={`#${page.id}`}
+                                        onClick={(event) => {
+                                            if (navigation.onSelect) {
+                                                event.preventDefault();
+                                                navigation.onSelect(page.id);
+                                            }
+                                        }}
+                                        aria-current={
+                                            page.id === navigation.currentId
+                                                ? 'page'
+                                                : undefined
+                                        }
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={
+                                                guideIcons[pageIcon(page)].icon
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                        {pageTitle(page, index)}
+                                    </a>
+                                ))}
+                            </nav>
+                        )}
+                        {currentPage?.id ? (
+                            <header className="guide-page-header">
+                                <TitleIcon name={pageIcon(currentPage)} />
+                                <h1 data-edit-field="page-title">
+                                    {pageTitle(currentPage, currentIndex)}
+                                </h1>
+                            </header>
+                        ) : (
+                            <header className="guide-hero">
+                                <p className="guide-kicker">
+                                    <BookOpen aria-hidden="true" size={17} />
+                                    Livret d’accueil
                                 </p>
-                            )}
-                        </header>
+                                <h1>{property.name}</h1>
+                                {property.city && (
+                                    <p className="guide-city">
+                                        <MapPin aria-hidden="true" size={16} />
+                                        {property.city}
+                                    </p>
+                                )}
+                            </header>
+                        )}
                         <div className="guide-blocks">{children}</div>
+                        {footer}
                     </div>
                 </div>
             ),
         },
         components: {
-            welcome: section('welcome'),
-            arrival: section('arrival'),
-            wifi: section('wifi'),
-            amenities: section('amenities'),
-            rules: section('rules'),
-            contacts: section('contacts'),
-            recommendations: section('recommendations'),
+            welcome: rubric('welcome'),
+            arrival: rubric('arrival'),
+            wifi: rubric('wifi'),
+            amenities: rubric('amenities'),
+            rules: rubric('rules'),
+            contacts: rubric('contacts'),
+            recommendations: rubric('recommendations'),
+            section: {
+                label: 'Section',
+                fields: {
+                    icon: iconField('Icône par défaut'),
+                    title: { label: 'Titre', type: 'text' },
+                    text: { label: 'Contenu', type: 'textarea' },
+                    image: pickImage,
+                    alt: { type: 'text', label: 'Description de l’image' },
+                },
+                defaultProps: { icon: null, title: '', text: '' },
+                render: ({ icon, title, text, image: imageId, alt, puck }) =>
+                    title || text || imageId || puck.isEditing ? (
+                        <section className="guide-card">
+                            <div className="guide-card-heading">
+                                <TitleIcon name={icon ?? 'info'} />
+                                <h2 data-edit-field="title">
+                                    {title || 'Titre de la section'}
+                                </h2>
+                            </div>
+                            {picture(imageId, alt)}
+                            {(text || puck.isEditing) && (
+                                <p
+                                    className="guide-section-text"
+                                    data-edit-field="text"
+                                >
+                                    {text || 'Ajoutez le contenu.'}
+                                </p>
+                            )}
+                        </section>
+                    ) : (
+                        <></>
+                    ),
+            },
             heading: {
                 label: 'Titre',
-                fields: { text: { label: 'Titre', type: 'text' } },
-                defaultProps: { text: '' },
-                render: ({ text, puck }) =>
+                fields: {
+                    icon: iconField('Sans icône'),
+                    text: { label: 'Titre', type: 'text' },
+                },
+                defaultProps: { icon: null, text: '' },
+                render: ({ icon, text, puck }) =>
                     text || puck.isEditing ? (
-                        <h2 className="guide-free-heading">
-                            {text || 'Titre de la rubrique'}
-                        </h2>
+                        <div className="guide-card-heading guide-free-heading">
+                            {icon && <TitleIcon name={icon} />}
+                            <h2 data-edit-field="text">
+                                {text || 'Titre de la rubrique'}
+                            </h2>
+                        </div>
                     ) : (
                         <></>
                     ),
@@ -242,7 +458,10 @@ export function makeGuideConfig(
                 defaultProps: { text: '' },
                 render: ({ text, puck }) =>
                     text || puck.isEditing ? (
-                        <p className="guide-card guide-free-text">
+                        <p
+                            className="guide-card guide-free-text"
+                            data-edit-field="text"
+                        >
                             {text || 'Ajoutez votre texte.'}
                         </p>
                     ) : (
@@ -252,37 +471,22 @@ export function makeGuideConfig(
             image: {
                 label: 'Image',
                 fields: {
-                    image: {
-                        type: 'custom',
-                        label: 'Image',
-                        render: ({ value, onChange }) =>
-                            imageField?.(value, onChange) ?? <></>,
-                    },
+                    image: pickImage,
                     alt: { type: 'text', label: 'Description de l’image' },
                 },
                 defaultProps: { image: null, alt: '' },
-                render: ({ image: imageId, alt, puck }) => {
-                    const src = imageId ? imageUrl(imageId) : undefined;
-
-                    if (src) {
-                        return (
-                            <img
-                                className="guide-photo"
-                                src={src}
-                                alt={alt ?? ''}
-                                loading="lazy"
-                            />
-                        );
-                    }
-
-                    return puck.isEditing ? (
-                        <p className="guide-card guide-placeholder">
+                render: ({ image: imageId, alt, puck }) =>
+                    picture(imageId, alt) ??
+                    (puck.isEditing ? (
+                        <p
+                            className="guide-card guide-placeholder"
+                            data-edit-field="image"
+                        >
                             Importez une image.
                         </p>
                     ) : (
                         <></>
-                    );
-                },
+                    )),
             },
             link: {
                 label: 'Lien',
@@ -306,7 +510,7 @@ export function makeGuideConfig(
                     }
 
                     return puck.isEditing ? (
-                        <p className="guide-link">
+                        <p className="guide-link" data-edit-field="text">
                             {text || 'Ajoutez un lien.'}
                         </p>
                     ) : (
