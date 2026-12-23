@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\EmailUnsubscribeController;
 use App\Http\Controllers\GuideImageController;
 use App\Http\Controllers\GuideLayoutController;
 use App\Http\Controllers\GuideShareController;
@@ -18,6 +19,8 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/confidentialite', [PublicSiteController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');
+Route::get('/desinscription/{token}', [EmailUnsubscribeController::class, 'show'])->name('email.unsubscribe.show');
+Route::post('/desinscription/{token}', [EmailUnsubscribeController::class, 'unsubscribe'])->middleware('throttle:10,1')->name('email.unsubscribe');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [PropertyController::class, 'index'])->name('dashboard');

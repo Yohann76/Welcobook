@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('billing:send-trial-reminders')->dailyAt('09:00')->timezone('Europe/Paris');
+
+Schedule::command('campaigns:dispatch')->everyMinute()->withoutOverlapping();

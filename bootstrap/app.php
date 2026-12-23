@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\DispatchCampaignEmails;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\WelcomeGuide;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::group([], base_path('routes/webhooks.php'));
         },
     )
+    ->withCommands([DispatchCampaignEmails::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trimStrings(except: [WelcomeGuide::SECRET_INPUT]);
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
